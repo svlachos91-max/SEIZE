@@ -18,8 +18,8 @@ python3 tools/midi2song.py "${1:-app/demo.inc}" "JUST TO BE" \
  "$D/brass.mid|BRASS|BRASS|70|70|30|0|0|62" \
  "$D/woodwinds.mid|FLUTE|FLUTE|74|34|38|18|0|50" \
  "$D/fx.mid|FX|SWEEP|64|50|50|36|40|60" \
- "$D/vocals-sung.mid|VOCALS|VOCODER|82|50|34|22|0|50|100" \
- "$D/backing-vocals.mid|BACKING|CHOIR AH|78|50|44|10|50|64|20"
+ "$D/vocals-sung.mid|VOCALS|VOCODER|77|50|34|22|0|50|100" \
+ "$D/backing-sung.mid|BACKING|CHOIR AH|74|50|44|10|50|64|55"
 
 # what the vocal says, as the vocoder heard it (tests/voice_tool.c made it from the song's vocal track)
 python3 tools/voice2inc.py "$D/vocals.vce" app/demo_voice.inc

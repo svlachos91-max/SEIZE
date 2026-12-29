@@ -142,7 +142,7 @@ release SAVE
 turn K1 3
 tap SEL
 wait 100
-expect notes 7993
+expect notes 7983
 turn ALGO 169 5
 wait 100
 expect bar 170

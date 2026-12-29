@@ -11,7 +11,7 @@ tap SEL
 wait 400
 expect slot 0
 expect tracks 3
-expect voice 4317
+expect voice 4443
 press SAVE
 wait 700
 release SAVE
@@ -22,7 +22,7 @@ tap SEL
 wait 400
 expect slot 1
 expect notes 8002
-expect voice 4317
+expect voice 4443
 # saved again after a change: a new bank, the old one free
 tap HOME
 turn SELECT -15 20
@@ -41,5 +41,5 @@ expect dirty 0
 reboot
 wait 900
 expect slot 1
-expect voice 4317
+expect voice 4443
 expect mute 1

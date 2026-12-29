@@ -24,7 +24,7 @@ l.push(hex(frame(4, 0)), "wait 200", "expect_sysex F0 7D 53 5A 44 01 00 00 F7", 
 const v = new Uint8Array(readFileSync(new URL("vocals.vce", dir)));
 l.push("tap PLAY", "wait 100", hex(frame(6, v.length)), "wait 50", "expect_sysex F0 7D 53 5A 46 01 00 00 F7");
 for (let i = 0; i * 224 < v.length; i++) l.push(hex(frame(7, i, to7(v.subarray(i * 224, i * 224 + 224)))), "wait 3");
-l.push(hex(frame(8, 0)), "wait 600", "expect_sysex F0 7D 53 5A 48 01 00 00 F7", "expect voice 4317", "reboot", "wait 900", "expect voice 4317", "expect slot 2", "expect notes 8002");
+l.push(hex(frame(8, 0)), "wait 600", "expect_sysex F0 7D 53 5A 48 01 00 00 F7", "expect voice 4443", "reboot", "wait 900", "expect voice 4443", "expect slot 2", "expect notes 8002");
 { const img = new Uint8Array(0x100000).fill(255), q = packSong({ ...s, trk: s.trk.slice(0, 3) }); img.set(q, 0x97000); putVoice(img, 0, q, v); img.set(p, 0xa7000); putVoice(img, 1, p, v); writeFileSync(new URL("image.bin", out), img);
   ok(Buffer.from(img.subarray(0x97000, 0xa7000)).includes("SZV1") && Buffer.from(img.subarray(0xe5000)).includes("SZV1"), "a voice goes behind a short song, or into a bank"); }
 writeFileSync(new URL("sysex.txt", out), l.join("\n") + "\n");

@@ -4,7 +4,7 @@
  * for 46 moments a second, fewer. */
 #include "voice.h"
 #define NMAP 4096
-#define LATE 0.055                       /* seconds: what the analysis and the glides take, given back */
+#define LATE 0.020                       /* seconds: what the analysis and the glides take, given back */
 static double msec[NMAP], mtick[NMAP]; static int nmap;
 static vce_t v; static voc_t voc; static vtake_t k; static double hz; static uint32_t n, fr; static int full;
 static double to_tick(double s)
