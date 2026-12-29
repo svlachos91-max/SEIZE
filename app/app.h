@@ -15,8 +15,8 @@ int app_sysex(const uint8_t *p, uint32_t n);
 /* flash: four songs of 64 KiB from 0x97000, then the store's objects */
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
-#define SLOT_AT(i) (0x97000u + (uint32_t)(i) * 0x10000u)
-#define SLOT_BYTES 0x10000u
+#define SLOT_AT(i) (0x97000u + (uint32_t)(i) * 65536u)
+#define SLOT_BYTES 65536u
 #define NSLOT 4u
 
 void app_init(void);

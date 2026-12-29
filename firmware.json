@@ -10,6 +10,7 @@
   "install": "https://github.com/svlachos91-max/SEIZE",
   "site": "https://github.com/svlachos91-max/SEIZE",
   "source": "https://github.com/svlachos91-max/SEIZE",
+  "screenshot": "docs/img/screen-song.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],

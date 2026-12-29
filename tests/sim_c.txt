@@ -1,0 +1,34 @@
+# A press at any millisecond is a short one (taps at odd and even times)
+wait 901
+tap PLAY
+wait 40
+expect playing 1
+tap PLAY
+wait 41
+expect playing 0
+tap PLAY
+wait 40
+expect playing 1
+tap PLAY
+wait 41
+expect playing 0
+tap SEQ
+wait 51
+expect loop 1
+tap SEQ
+wait 50
+expect loop 0
+tap SAVE
+wait 51
+tap SAVE
+wait 50
+tap REC
+wait 51
+expect on_track 1421
+tap PLAY
+wait 50
+tap REC
+wait 1
+tap PLAY
+wait 51
+expect on_track 1421

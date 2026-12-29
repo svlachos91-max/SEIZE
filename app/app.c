@@ -55,6 +55,13 @@ static struct {
 
 /* ----------------------------------------------------------------- text --- */
 static char *s_cat(char *d, const char *s) { while (*d) d++; while ((*d = *s++)) d++; return d; }
+/* at most n characters more */
+static void s_cut(char *d, const char *s, uint32_t n)
+{
+    while (*d) d++;
+    while (s && *s && n--) *d++ = *s++;
+    *d = 0;
+}
 static char *s_num(char *d, int32_t v)
 {
     char t[12];
@@ -82,9 +89,8 @@ static const char *trk_name(uint32_t t)
 void app_say(const char *a, const char *b)
 {
     ui.msg[0][0] = ui.msg[1][0] = 0;
-    __builtin_strncpy(ui.msg[0], a ? a : "", 27);
-    __builtin_strncpy(ui.msg[1], b ? b : "", 27);
-    ui.msg[0][27] = ui.msg[1][27] = 0;
+    s_cut(ui.msg[0], a, 27u);
+    s_cut(ui.msg[1], b, 27u);
     ui.msg_until = plat_ms() + 1500u;
     if (ann_on()) {
         char t[60];
@@ -770,7 +776,7 @@ static void input(void)
         app_say("OCTAVE", t);
     }
     if (down >> B_PLAY & 1u) {
-        ui.play_t = now | 1u;
+        ui.play_t = now ? now : 1u;
         if (playing) { rec_stop(); stop(); }
         else play();
     }
@@ -785,7 +791,7 @@ static void input(void)
             app_say("BACK TO", "BAR 1");
         }
     }
-    if (down >> B_REC & 1u) ui.rec_t = now | 1u;
+    if (down >> B_REC & 1u) ui.rec_t = now ? now : 1u;
     if (ui.rec_t) {
         if (now - ui.rec_t > 1000u) {
             const uint32_t a = song.loop ? song.loop_a : 0u, b = song.loop ? song.loop_a + song.loop_n : 0xFFFFFFFFu;
@@ -818,7 +824,7 @@ static void input(void)
             }
         }
     }
-    if (down >> B_SEQ & 1u) ui.seq_t = now | 1u;
+    if (down >> B_SEQ & 1u) ui.seq_t = now ? now : 1u;
     if (ui.seq_t) {
         if (now - ui.seq_t > 600u) { ui.seq_t = 0u; loop_set((int32_t)(pos / BAR), (int32_t)(song.loop_n / BAR)); app_say("LOOP", "FROM HERE"); }
         else if (!(btn >> B_SEQ & 1u)) { ui.seq_t = 0u; song.loop ^= 1u; changed(); app_say("LOOP", song.loop ? "ON" : "OFF"); }
@@ -831,7 +837,7 @@ static void input(void)
         app_say(t < 0 ? "NOTHING" : "UNDO", t < 0 ? "TO UNDO" : trk_name((uint32_t)t));
         if (t >= 0) changed();
     }
-    if (down >> B_SAVE & 1u) ui.save_t = now | 1u;
+    if (down >> B_SAVE & 1u) ui.save_t = now ? now : 1u;
     if (ui.save_t) {
         if (now - ui.save_t > 600u) { ui.save_t = 0u; page_set(PG_FILES); }
         else if (!(btn >> B_SAVE & 1u)) { ui.save_t = 0u; rec_stop(); save_tap(now); }
@@ -848,7 +854,7 @@ static void input(void)
     }
     for (k = 0u; k < 4u; k++) if ((e = plat_enc((int)(EN_K1 + k))) != 0) knob((int)k, e);
     /* (after the knobs: SEL held with a knob moves a note) */
-    if (down >> B_SEL & 1u) { ui.sel_t = now | 1u; ui.sel_used = 0u; }
+    if (down >> B_SEL & 1u) { ui.sel_t = now ? now : 1u; ui.sel_used = 0u; }
     if (up >> B_SEL & 1u && ui.sel_t) { ui.sel_t = 0u; if (!ui.sel_used) sel_tap(now); }
     if (ui.sel_t && !ui.sel_used && ui.page != PG_NOTES && ui.page != PG_FILES && now - ui.sel_t > 500u) {
         ui.sel_t = 0u;

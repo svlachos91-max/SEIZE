@@ -256,13 +256,13 @@ static void d_files(void)
 
 static void d_top(uint32_t now)
 {
-    char t[40] = "";
+    char t[60] = "";
     const uint16_t c = TC[sel];
     cv_rect(0, 0, 240, TOP, RGB(26, 30, 40));
     if (ui.msg_until && now < ui.msg_until) {
         cv_rect(0, 0, 240, TOP, RGB(52, 60, 80));
         s_cat(t, ui.msg[0]);
-        if (ui.msg[1][0]) { s_cat(t, "  "); __builtin_strncat(t, ui.msg[1], 39u - __builtin_strlen(t)); }
+        if (ui.msg[1][0]) { s_cat(t, "  "); s_cat(t, ui.msg[1]); }
         cv_text((240 - text_w(&FONT_XS, t)) / 2, 1, &FONT_XS, t, C_WHITE);
         return;
     }

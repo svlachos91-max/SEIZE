@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// The web page's side: the demo's MIDI files -> a song -> MIDI -> the same notes; and a script that sends it to the simulator.
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { buildSong, packSong, unpackSong, writeMidi, parseMidi, count, to7, frame } from "../docs/midi/song.js";
+const dir = new URL("../assets/just-to-be/", import.meta.url), out = new URL("out/", import.meta.url);
+let bad = 0;
+const ok = (c, w) => { console.log(c ? "  ok  " : "  FAIL", w); bad += !c; };
+const files = readdirSync(dir).sort().map((f) => ({ name: f, bytes: new Uint8Array(readFileSync(new URL(f, dir))) }));
+const s = buildSong(files, "Just to be"), p = packSong(s);
+ok(s.trk.length <= 16 && count(s) === 8002, `${files.length} files: ${s.trk.length} tracks, ${count(s)} notes, ${s.bpm.toFixed(1)} bpm, ${p.length} bytes`);
+const u = unpackSong(p);
+ok(count(u) === 8002 && u.name === "JUST TO BE" && u.trk[0].name === s.trk[0].name, "packed and read back");
+const m = parseMidi(writeMidi(u));
+const key = (l) => l.map((e) => `${e.t}:${e.n}:${e.v}`).sort().join();
+ok(m.notes.length === 8002 && key(m.notes) === key(u.trk.flatMap((t) => t.ev)) && Math.abs(m.bpm - u.bpm) < 0.2, "as one MIDI file and back: the same notes");
+ok(buildSong([{ name: "x.mid", bytes: writeMidi(u) }], "x").trk.length === u.trk.filter((t) => t.ev.length).length, "that file alone: its tracks again");
+for (const b of [new Uint8Array(4), files[0].bytes.subarray(0, 12)]) { try { parseMidi(b); ok(false, "a damaged file"); } catch { ok(true, "a damaged file is refused"); } }
+writeFileSync(new URL("song.bin", out), p);
+const hex = (f) => "sysex " + f.map((x) => x.toString(16).padStart(2, "0")).join(" ");
+const l = ["wait 900", hex(frame(1, 0)), "wait 20", hex(frame(2, p.length, [2])), "wait 50", "expect_sysex F0 7D 53 5A 42 01 00 00 F7", "sysex_out"];
+for (let i = 0; i * 224 < p.length; i++) l.push(hex(frame(3, i, to7(p.subarray(i * 224, i * 224 + 224)))), "wait 4");
+l.push(hex(frame(4, 0)), "wait 200", "expect_sysex F0 7D 53 5A 44 01 00 00 F7", "expect slot 2", "expect notes 8002", "reboot", "wait 900", "expect notes 8002", "expect slot 2", "tap PLAY", "wait 300", "expect playing 1");
+writeFileSync(new URL("sysex.txt", out), l.join("\n") + "\n");
+process.exit(bad ? 1 : 0);
