@@ -1,0 +1,16 @@
+{
+  "what": "A 16-track MIDI sequencer that shows the whole song on one screen: up to 12,000 notes, a synthesiser on every track, 79 sounds, 34 drum kits, a mixer, undo, MIDI in and out on 16 channels. Record a voice and the tracks you choose sing its words. A web page turns MIDI files into songs.",
+  "displayname": "SEIZE",
+  "author": "Stéphane Vlachos (M00NΔ@RK)",
+  "kinds": [
+    "groove",
+    "synth"
+  ],
+  "image": "docs/img/screen-song.png",
+  "color": "#FFB040",
+  "editor": "https://svlachos91-max.github.io/SEIZE/midi/",
+  "sounds": "Instrument and percussion recordings by Versilian Studios (VSCO 2 CE and VCSL, CC0). The demo song, its melodies and its words (vocoder band levels, no audio) are Stéphane Vlachos's own.",
+  "devices": [
+    "m-vave-fm-1"
+  ]
+}

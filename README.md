@@ -11,11 +11,11 @@ A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on o
 - **34 drum kits:** two of recordings (a drum set, hand percussion) and SLOOP's 32 synthesised ones. Each drum can come from another kit, with its own tuning, length and level.
 - **A voice:** record up to 98 seconds of it (silences are free) over the song, or import a recording of up to 170 seconds from the web page; the tracks you choose sing its words on their notes, through a 16-band vocoder. Or live, or a robot.
 - **MIDI on 16 channels,** in and out over USB, in from the TRS jack; MIDI clock sent or followed. (The FM-1 has no MIDI out jack: what it plays goes out over USB, through a computer or a phone.)
-- **MIDI files:** the page in `docs/midi` turns them into a song and back (Chrome or Edge).
+- **MIDI files:** [a web page](https://svlachos91-max.github.io/SEIZE/midi/) turns them into a song and back (Chrome or Edge).
 - **Undo**, a non-destructive pull to the grid, four songs kept on the FM-1.
 - **The demo** is *Just to be* by Stéphane Vlachos (M00NΔ@RK): 7,983 notes on 16 tracks, and its words.
 
-Tested on a real FM-1 and in RemoteFM1 (0.2.2). It is not an official firmware: install it at your own risk.
+Tested on a real FM-1 and in RemoteFM1 (0.2.3). It is not an official firmware: install it at your own risk.
 
 ## The controls
 
@@ -63,8 +63,8 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.2.2             # app/build/seize-0.2.2.fwsc
-./build.sh --rfm1 --release 0.2.2      # app/build/seize-0.2.2.rfm1 (needs Emscripten)
+./build.sh --release 0.2.3             # app/build/seize-0.2.3.fwsc
+./build.sh --rfm1 --release 0.2.3      # app/build/seize-0.2.3.rfm1 (needs Emscripten)
 ```
 
 ## Licence

@@ -223,7 +223,7 @@ async function toRemote() {
   if (voice) {
 try { putVoice(img, +$("slot").value, p, await analyse(song.bpm, song.map)); } catch (e) { say(e.message, "bad"); return; }
   }
-  save(`${fname(song)}-remotefm1.json`, JSON.stringify({ format: "remotefm1-saves", version: 1, exported: now, saves: [{ fw: "seize", engine: "rfm1", version: "0.2.2", name: song.name || "SEIZE", saved: now, bytes: b64(img) }] }), "application/json");
+  save(`${fname(song)}-remotefm1.json`, JSON.stringify({ format: "remotefm1-saves", version: 1, exported: now, saves: [{ fw: "seize", engine: "rfm1", version: "0.2.3", name: song.name || "SEIZE", saved: now, bytes: b64(img) }] }), "application/json");
   say(T.made, "good");
 }
 function list(songs) {

@@ -1,6 +1,7 @@
 # SEIZE build configuration for fm1-base (base/tools/build.py)
 name = "SEIZE"
-id_prefix = "FM-1_734"
+# 16, seize in French; a release X.Y.Z answers FM-1_016XXYYZZ
+id_prefix = "FM-1_016"
 usb_manufacturer = "SEIZE"
 usb_product = "SEIZE FM-1"
 o2 = ["synth.c", "vocoder.c", "voice.c", "song.c"]
