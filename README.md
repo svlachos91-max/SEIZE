@@ -15,7 +15,7 @@ A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on o
 - **Undo**, a non-destructive pull to the grid, four songs kept on the FM-1.
 - **The demo** is *Just to be* by Stéphane Vlachos (M00NΔ@RK): 7,983 notes on 16 tracks, and its words.
 
-Early version: not yet tested on a real FM-1. Install at your own risk.
+Tested on a real FM-1 and in RemoteFM1 (0.2.2). It is not an official firmware: install it at your own risk.
 
 ## The controls
 
