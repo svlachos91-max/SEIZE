@@ -1,0 +1,22 @@
+# SEIZE build configuration for fm1-base (base/tools/build.py)
+name = "SEIZE"
+id_prefix = "FM-1_734"
+usb_manufacturer = "SEIZE"
+usb_product = "SEIZE FM-1"
+o2 = ["synth.c", "song.c"]
+cpu2 = true
+cpu2_fallback = true
+words = "words.tsv"
+ble = false
+companion = false
+authors = ["Stéphane Vlachos (M00NΔ@RK)"]
+credits = "inspired by SLOOP by isod89 and Felucca by Leo Kuroshita (GPL-3.0); instrument and drum recordings by Versilian Studios (CC0)"
+author = "Stéphane Vlachos (M00NΔ@RK)"
+licence = "GPL-3.0-only"
+tagline = "a 16-track MIDI sequencer that shows the whole song"
+description = "A 16-track MIDI sequencer for the FM-1: the whole song on one screen, a piano roll, a mixer, 32 voices with 27 sounds, MIDI in and out on 16 channels, and MIDI files in and out from a web page. Inspired by SLOOP and Felucca."
+tags = ["sequencer", "synth", "midi"]
+repo = "https://github.com/svlachos91-max/SEIZE"
+site = "https://github.com/svlachos91-max/SEIZE"
+install = "https://github.com/svlachos91-max/SEIZE"
+screenshot = "docs/img/screen-song.png"

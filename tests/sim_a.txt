@@ -1,0 +1,44 @@
+# The demo, the pages
+wait 900
+expect page 0
+expect notes 8002
+expect tracks 16
+expect end_bar 171
+shot song.png
+tap PLAY
+wait 400
+expect playing 1
+turn ALGO 60 20
+wait 6000
+expect voices >6
+shot song_play.png
+tap EDIT
+turn SELECT 8 30
+wait 700
+shot notes.png
+tap ENV
+wait 300
+shot sound.png
+tap GLO
+wait 600
+shot mix.png
+tap LFO
+wait 300
+shot tempo.png
+tap FX
+wait 300
+shot fx.png
+press SAVE
+wait 700
+release SAVE
+wait 100
+expect page 6
+shot files.png
+tap HOME
+wait 100
+turn K2 3 40
+wait 400
+shot song_zoom.png
+tap PLAY
+wait 300
+expect playing 0
