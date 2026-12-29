@@ -12,5 +12,6 @@
   "sounds": "Instrument and percussion recordings by Versilian Studios (VSCO 2 CE and VCSL, CC0). The demo song, its melodies and its words (vocoder band levels, no audio) are Stéphane Vlachos's own.",
   "devices": [
     "m-vave-fm-1"
-  ]
+  ],
+  "verify": "hub-8457002f"
 }
