@@ -47,3 +47,22 @@ PIANO/00_C3_m48.wav  <-  sgossner/VCSL: Chordophones/Zithers/Grand Piano, Steinw
 PIANO/01_Gs3_m56.wav  <-  sgossner/VCSL: Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl3_rr1.wav (mono, cut)
 PIANO/02_E4_m64.wav  <-  sgossner/VCSL: Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl3_rr1.wav (mono, cut)
 PIANO/03_C5_m72.wav  <-  sgossner/VCSL: Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl3_rr1.wav (mono, cut)
+SUSTR/00_m47.wav  <-  sgossner/VSCO-2-CE: Strings/Cello Section/susvib/susvib_B1_v3_1.wav
+SUSTR/01_m59.wav  <-  sgossner/VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_B2_v2_1.wav
+SUSTR/02_m69.wav  <-  sgossner/VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_A3_v2.wav
+SUSTR/03_m79.wav  <-  sgossner/VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav
+PERC/bongoh.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav
+PERC/bongol.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav
+PERC/agogoh.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v3_rr1_Mid.wav
+PERC/agogol.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v2_rr1_Mid.wav
+PERC/cabasa.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav
+PERC/guiro1.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Guiro/Guiro_Hit_rr1_Mid.wav
+PERC/guiro2.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Guiro/Guiro_Med_rr1_Mid.wav
+PERC/triangle.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v2_rr1_Mid.wav
+PERC/cajon1.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Cajon/Cajon_hit1_fff_rr1.wav
+PERC/cajon2.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr1.wav
+PERC/darb1.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav
+PERC/darb2.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav
+PERC/darb3.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr1.wav
+PERC/frame.wav  <-  sgossner/VCSL: Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav
+PERC/fcymb.wav  <-  sgossner/VCSL: Idiophones/Struck Idiophones/Finger Cymbals/Fing_Cymb.wav

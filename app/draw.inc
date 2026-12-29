@@ -71,6 +71,8 @@ static void text_fit(int32_t x, int32_t y, const felucca_font_t *f, const char *
     cv_text(x, y, f, t, c);
 }
 
+#include "pages.inc"
+
 static void d_song(void)
 {
     const int32_t rh = 11, x0 = 58;
@@ -103,6 +105,7 @@ static void d_song(void)
         cv_rect(x0 + a, TOP + 4, 1, 16 * rh, dim(C_GO, 5));
         if (b < OVW) cv_rect(x0 + b, TOP + 4, 1, 16 * rh, dim(C_GO, 5));
     }
+    if (vce.nfr) voice_strip(x0, TOP + 5 + 16 * rh, OVW, 5, ov_a, ov_n);      /* the words, under the tracks */
     if (pos >= ov_a && pos < ov_a + ov_n) cv_rect(x0 + (int32_t)((float)(pos - ov_a) * OVW / (float)ov_n), TOP + 1, 1, 3 + 16 * rh, recording ? C_REC : C_WHITE);
 }
 
@@ -156,29 +159,6 @@ static void d_notes(void)
     if (pos >= a && pos < a + span) cv_rect(x0 + (int32_t)((pos - a) * (uint32_t)w / span), y0, 1, rows * rh, recording ? C_REC : C_GO);
 }
 
-static void d_sound(void)
-{
-    const trk_t *t = &song.trk[sel];
-    const uint16_t c = TC[sel];
-    int32_t i, y = TOP + 6;
-    for (i = -2; i <= 2; i++, y += 20) {
-        const int32_t k = t->inst + i;
-        if (!i) cv_rect(8, y, 224, 19, C_SEL);
-        if (k < 0 || k >= (int32_t)NINST) continue;
-        if (!i) cv_rect(8, y, 4, 19, c);
-        cv_text(20, y + (i ? 3 : 1), i ? &FONT_XS : &FONT_B, INST_NAME[k], i ? i == 1 || i == -1 ? C_SOFT : dim(C_SOFT, 5) : C_WHITE);
-    }
-    {   /* the shape of a note, and how bright */
-        const int32_t x0 = 12, b = 196, h = 62, xa = 6 + t->atk * 60 / 100, xr = 10 + t->rel * 80 / 100, s = b - h * 7 / 10;
-        const uint16_t f = dim(c, 2 + t->bright * 6 / 100);
-        int32_t x;
-        for (x = 0; x < xa; x++) { const int32_t q = h * x / xa; cv_rect(x0 + x, b - q, 1, q, f); }
-        for (; x < 120; x++) { const int32_t d = x - xa, q = d < 24 ? h - (h * 3 / 10) * d / 24 : b - s; cv_rect(x0 + x, b - q, 1, q, f); }
-        for (x = 0; x < xr; x++) { const int32_t q = (b - s) * (xr - x) * (xr - x) / (xr * xr); cv_rect(x0 + 120 + x, b - q, 1, q, dim(f, 5)); }
-        cv_rect(x0, b, 216, 1, C_SEL);
-    }
-}
-
 static void d_mix(void)
 {
     uint32_t k;
@@ -212,7 +192,7 @@ static void d_tempo(void)
     const uint32_t b = playing ? pos % BAR / PPQ : 0u;
     uint32_t i;
     s_num(t, song.bpm10 / 10); s_cat(t, "."); s_num(t, song.bpm10 % 10);
-    cv_text(12, TOP + 8, &FONT_L, t, C_WHITE);
+    cv_text(12, TOP + 8, &FONT_M, t, C_WHITE);
     text_r(228, TOP + 18, &FONT_XS, "BEATS A MINUTE", C_SOFT);
     for (i = 0u; i < 4u; i++) cv_rect(12 + (int32_t)i * 55, TOP + 52, 50, 10, playing && b == i ? i ? C_TEXT : C_GO : C_SEL);
     line(TOP + 78, "GRID", GRID_NAME[song.grid], C_TEXT);
@@ -227,6 +207,7 @@ static void d_fx(void)
     const trk_t *t = &song.trk[sel];
     char s[12];
     int32_t i;
+    sub_dots(PG_FX, 2u, PG_VOICE);
     line(TOP + 8, "THE ROOM, FOR ALL", "", C_TEXT);
     for (i = 0; i < 36; i++) { const int32_t h = 40 - 40 * i * (110 - song.room) / 3600; if (h > 0) cv_rect(12 + i * 6, TOP + 70 - h, 4, h, dim(RGB(120, 170, 255), 7 - i / 6)); }
     line(TOP + 80, "THIS TRACK", trk_name(sel), TC[sel]);
@@ -266,7 +247,7 @@ static void d_top(uint32_t now)
         cv_text((240 - text_w(&FONT_XS, t)) / 2, 1, &FONT_XS, t, C_WHITE);
         return;
     }
-    if (recording) cv_rect(6, 5, 8, 8, C_REC);
+    if (recording || vrec) cv_rect(6, 5, 8, 8, C_REC);
     else if (playing) { int32_t i; for (i = 0; i < 5; i++) cv_rect(6 + 2 * i, 4 + i, 2, 10 - 2 * i, C_GO); }
     else cv_rect(6, 5, 8, 8, C_SOFT);
     if (count_in > 0) { s_cat(t, "IN "); s_num(t, (count_in + (int32_t)PPQ - 1) / (int32_t)PPQ); } else s_pos(t, pos);
@@ -300,7 +281,8 @@ static void d_foot(uint32_t now)
 
 static void draw(void)
 {
-    static void (*const PAGE[NPG])(void) = {d_song, d_notes, d_sound, d_mix, d_tempo, d_fx, d_files};
+    static void (*const PAGE[NPG])(void) = {d_song, d_notes, d_sound, d_mix, d_tempo, d_fx, d_files,
+        d_waves, d_color, d_filter, d_shape, d_motion, d_drum, d_voice, d_veq};
     const uint32_t now = plat_ms();
     uint32_t k;
     int s;

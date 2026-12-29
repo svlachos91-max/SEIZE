@@ -9,7 +9,7 @@
 #define NTRK 16u
 #define MAX_EV 12000u
 #define MAX_TICK 0xFFFFFu               /* 1365 bars */
-#define UNDO_EV 3000u
+#define UNDO_EV 2400u
 #define SR 44100u
 
 enum { EV_NOTE = 0, EV_CC, EV_BEND };   /* CC: note = its number, vel = its value; BEND: len = 0..16383 */
@@ -23,6 +23,11 @@ typedef struct {
 #define EV_VEL(e) ((e)->a & 127u)
 #define EV_A(t, trk, vel) (((uint32_t)(t) << 12) | ((uint32_t)(trk) << 8) | (uint32_t)(vel))
 
+/* A track's own sound: 20 settings of 0..100 (the waves, the second one's semitones: plain numbers), made of a sound of the
+ * library as soon as one is turned. */
+enum { P_W1, P_W2, P_MIX, P_ST, P_UNI, P_FM, P_NOISE, P_DRV, P_CUT, P_RES, P_ENV, P_FD, P_A, P_D, P_S, P_R, P_VIB, P_RATE, P_LF, P_GLD, NPAR };
+#define NDRM 16u                        /* the sounds of a kit: kick snare clap hat .. */
+typedef struct { uint8_t kit; int8_t tune, decay, level; } dedit_t;    /* kit 0: the track's, k + 1: kit k's; -12..12, -50..50 */
 typedef struct {
     char name[9];
     uint8_t inst;                       /* synth.h */
@@ -31,14 +36,21 @@ typedef struct {
     uint8_t out;                        /* MIDI out: 0 off, 1..16 */
     uint8_t tight;                      /* 0..100 %: how far its notes are pulled to the grid when played */
     uint8_t mute;
+    uint8_t sing;                       /* 0..100: how much of it says the words (the vocoder) */
+    uint8_t own;                        /* p is its sound, not the library's */
+    uint8_t p[NPAR];
+    dedit_t drm[NDRM];
 } trk_t;
-#define TRK_BYTES 21u
+#define TRK_V1 21u                      /* bytes a track, in a song of 0.1 */
+#define TRK_V2 (TRK_V1 + 2u + NPAR)     /* then the drums that were changed */
 
 typedef struct {
     char name[17];
     uint16_t bpm10;                     /* tenths */
     uint8_t loop, grid, click;
     uint8_t room, dtime, dfb;           /* 0..100, 0..DT_N-1, 0..100 */
+    uint8_t vsrc, vlev, vshift;         /* the voice: VS_*, 0..100, semitones + 12 */
+    int8_t veq[4];                      /* dB */
     uint32_t loop_a, loop_n;            /* ticks */
     trk_t trk[NTRK];
     uint32_t n;
@@ -46,6 +58,7 @@ typedef struct {
     ev_t ev[MAX_EV];
 } song_t;
 
+enum { VS_REC, VS_LIVE, VS_ROBOT, NVS };
 enum { GRID_N = 7 };
 extern const uint16_t GRID_T[GRID_N];   /* ticks */
 extern const char *const GRID_NAME[GRID_N];
@@ -72,3 +85,4 @@ void song_pack(const song_t *s, song_put_t put, void *ctx);
 int song_unpack(song_t *s, const uint8_t *p, uint32_t n);       /* 1 = a whole, sane song; else s is a new one */
 int song_peek(const uint8_t *p, char name[17]);                 /* 1 = a song is there */
 uint32_t song_bytes(const song_t *s);
+uint32_t song_scan(const uint8_t *p, uint32_t cap, uint32_t *tag);      /* its length, 0 = no whole song; tag: its checksum */

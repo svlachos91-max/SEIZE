@@ -2,11 +2,14 @@
 
 A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on one screen. Inspired by [SLOOP](https://github.com/isod89/sloop-fm1) and [Felucca](https://github.com/hugelton/Felucca).
 
-![The whole song](docs/img/screen-song.png) ![The notes](docs/img/screen-notes.png) ![The mixer](docs/img/screen-mix.png) ![The sounds](docs/img/screen-sound.png)
+![The whole song](docs/img/screen-song.png) ![The notes](docs/img/screen-notes.png) ![The mixer](docs/img/screen-mix.png) ![The sounds](docs/img/screen-sound.png) ![The voice](docs/img/screen-voice.png) ![A filter](docs/img/screen-filter.png) ![A kit](docs/img/screen-drums.png)
 
 - **One song, 16 tracks,** up to 12,000 notes and 1,365 bars, not patterns to chain. A loop anywhere in it to record over or to work on a passage.
-- **Seven pages, a button each, four knobs a page. No sub-menus.** The knobs' names and values are always on the screen.
-- **It plays by itself:** 32 notes at once, 27 sounds (piano, basses, guitars, strings, choirs, brass, flute, leads, pads, two drum kits), reverb, delay, chorus.
+- **Seven pages, a button each, four knobs a page. No sub-menus.** Two buttons go further when you press them again: `ENV` into the sound, `FX` to the voice. The knobs' names and values are always on the screen.
+- **It plays by itself:** 32 notes at once, 79 sounds in 11 families, reverb, delay, chorus.
+- **A synthesiser on every track:** two waves (or a recording), unison, FM, noise, drive, a resonant filter, two envelopes, vibrato, filter movement, glide. Start from any sound and change it: the track keeps its own.
+- **34 drum kits:** two of recordings (a drum set, hand percussion) and SLOOP's 32 synthesised ones. Each drum can come from another kit, with its own tuning, length and level.
+- **A voice:** record up to 98 seconds of it (silences are free) over the song, or import a recording from the web page; the tracks you choose sing its words on their notes, through a 16-band vocoder. Or live, or a robot.
 - **MIDI on 16 channels,** in and out over USB, in from the TRS jack; MIDI clock sent or followed. (The FM-1 has no MIDI out jack: what it plays goes out over USB, through a computer or a phone.)
 - **MIDI files:** the page in `docs/midi` turns them into a song and back (Chrome or Edge).
 - **Undo**, a non-destructive pull to the grid, four songs kept on the FM-1.
@@ -35,8 +38,22 @@ Early version: not yet tested on a real FM-1. Install at your own risk.
 | Sound | `ENV` | Sound | Brightness | Attack | Release |
 | Mix | `GLO` | Level | Pan | Reverb | MIDI out channel |
 | Tempo | `LFO` | Tempo | Grid | Tighten: this track pulled to the grid, 0-100 % | Click |
+| - inside it: waves | `ENV` again | Wave 1 | Wave 2 | Its level | Its pitch |
+| - colour | again | Unison | FM | Noise | Drive |
+| - filter | again | Cutoff | Resonance | Envelope | Its time |
+| - shape | again | Attack | Decay | Sustain | Release |
+| - motion | again | Vibrato | Speed | Filter movement | Glide |
+| - a kit's drums | `ENV` again on a kit | From which kit (a key picks the drum) | Tune | Decay | Level |
 | Effects | `FX` | Room | Delay | Delay time | Chorus |
+| Voice | `FX` again | How much this track sings | Words from: the take, live, a robot | Level | Size of the voice |
+| - its tone | again | Low | Low mid | High mid | High |
 | Songs | `SAVE` held | Song | MIDI in: the selected track, or channel = track | Clock: own, follow, send | All 16 tracks out on channels 1-16 |
+
+## The voice
+
+On the voice page (`FX` twice), `REC` records a voice and stops; hold it to erase (twice, to be sure). The FM-1 has no microphone: what you play to it from a computer over USB is what it hears (a microphone's sound sent to the FM-1 as the computer's output). In RemoteFM1, your browser's microphone. Then K1 chooses who sings: any track, and the sounds VOCODER and VOCODER CHOIR sing at once. A song keeps its voice when saved: behind its notes, or in one of two banks when it is a big one.
+
+On the sound page, hold `SEL` and turn K1 to go from family to family.
 
 ## Build
 
@@ -46,10 +63,10 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.1.0             # app/build/seize-0.1.0.fwsc
-./build.sh --rfm1 --release 0.1.0      # app/build/seize-0.1.0.rfm1 (needs Emscripten)
+./build.sh --release 0.2.0             # app/build/seize-0.2.0.fwsc
+./build.sh --rfm1 --release 0.2.0      # app/build/seize-0.2.0.rfm1 (needs Emscripten)
 ```
 
 ## Licence
 
-GPL-3.0-only (`LICENSE`). Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (MPL-2.0). The recordings in `assets/samples-cc0` are CC0 (Versilian Studios); `tools/sloop_samples.py` and `tools/sampleio.py` come from SLOOP and Felucca. The demo song's MIDI files, in `assets/just-to-be`, are by Stéphane Vlachos.
+GPL-3.0-only (`LICENSE`). Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (MPL-2.0). The recordings in `assets/samples-cc0` are CC0 (Versilian Studios); `tools/sloop_samples.py` and `tools/sampleio.py` come from SLOOP and Felucca, as do the synthesised drums (`app/drums.inc`, `tools/sloop_drumkits.py`). The vocoder comes from [VOXBORG](https://github.com/svlachos91-max/VOXBORG) and CHOIR-1 by Alan Sapede (MIT). The demo song's MIDI files and its words (`vocals.vce`: levels of 16 bands, no sound), in `assets/just-to-be`, are by Stéphane Vlachos.

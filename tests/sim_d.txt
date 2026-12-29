@@ -1,0 +1,127 @@
+# A new song: a take of the voice from the computer's sound, the track that sings it, saved, still there after a restart
+wait 900
+press SAVE
+wait 700
+release SAVE
+turn K1 5 40
+wait 100
+tap SEL
+wait 300
+expect notes 0
+expect voice 0
+tap FX
+tap FX
+wait 100
+expect page 13
+# nothing comes in: no take
+tap REC
+wait 100
+expect vrec 0
+usb_play speech.wav
+wait 700
+tap REC
+wait 100
+expect vrec 1
+# a bar to count in, then six seconds of syllables and pauses
+wait 7000
+shot voice_rec.png
+tap REC
+wait 200
+expect vrec 0
+expect voice >120
+expect voice <300
+expect pieces >1
+tap PLAY
+wait 100
+expect playing 0
+usb_play off
+# the vocoder's sound sings at once
+tap ENV
+press SEL
+turn K1 5 60
+wait 60
+release SEL
+wait 100
+expect mute 0
+expect inst 40
+expect sing 100
+key 7 down 100 40
+wait 300
+expect words >20
+key 7 up
+wait 900
+expect words <3
+press PLAY
+wait 800
+release PLAY
+tap PLAY
+wait 100
+key 7 down 100 40
+key 11 down 100 40
+wait 900
+expect words >20
+key 7 up
+key 11 up
+tap PLAY
+# changed inside
+tap ENV
+tap ENV
+tap ENV
+expect page 9
+turn K1 -10 30
+wait 60
+expect own 1
+press SAVE
+wait 700
+release SAVE
+turn K1 -5 40
+turn K1 1 40
+wait 50
+tap SAVE
+wait 100
+tap SAVE
+wait 900
+expect slot 1
+expect dirty 0
+reboot
+wait 900
+expect slot 1
+expect voice >120
+expect pieces >1
+expect own 1
+expect sing 100
+expect inst 40
+# erased: hold, then hold again
+tap FX
+tap FX
+press REC
+wait 1200
+release REC
+wait 100
+expect voice >120
+press REC
+wait 1200
+release REC
+wait 100
+expect voice 0
+# a kit's drums
+tap ENV
+press SEL
+turn K1 8 60
+wait 60
+release SEL
+wait 100
+expect inst 79
+tap ENV
+wait 50
+expect page 12
+key 2 down 100 40
+wait 60
+key 2 up
+expect drum 1
+turn K1 5 30
+turn K2 3 30
+turn K3 -4 30
+wait 300
+shot drum.png
+tap HOME

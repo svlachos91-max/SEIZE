@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "song.h"
+#include "synth.h"
 static song_t a, b;
 static uint8_t buf[200000];
 static uint32_t bn;
@@ -13,7 +14,7 @@ static int sorted(const song_t *s) { for (uint32_t i = 1; i < s->n; i++) if (EV_
 int main(void)
 {
     uint32_t i, n0;
-    _Static_assert(sizeof(trk_t) == TRK_BYTES, "trk_t");
+    _Static_assert(sizeof(trk_t) == TRK_V2 + 4 * NDRM, "trk_t");
     song_new(&a);
     OK(song_end(&a) == 0 && a.n == 0);
     srand(1);
@@ -42,6 +43,16 @@ int main(void)
     OK(song_next(&a, 2, 0, 1) == 1 && song_next(&a, 2, 100, 1) == -1 && song_next(&a, 1, 100, -1) == 0);
     OK(song_eff(&a, &a.ev[1]) == 100); a.trk[2].tight = 100; OK(song_eff(&a, &a.ev[1]) == 96); a.trk[2].tight = 50; OK(song_eff(&a, &a.ev[1]) == 98);
     OK(song_end(&a) == 7 * BAR);
+    /* a track's own sound, a kit's drums, the voice's settings; the length of a song in a bigger space */
+    song_new(&a); a.trk[4].own = 1; a.trk[4].p[P_CUT] = 33; a.trk[4].sing = 70; a.trk[9].inst = INST_KIT + 5; a.trk[9].drm[3].kit = 7; a.trk[9].drm[3].tune = -5; a.trk[9].drm[15].level = 40;
+    a.vsrc = 1; a.vshift = 20; a.veq[2] = -7; song_add(&a, 5000, 4, EV_NOTE, 60, 100, 48);
+    bn = 0; song_pack(&a, put, 0); memset(buf + bn, 0xFF, 5000);
+    { uint32_t tag = 0; OK(song_scan(buf, 65000, &tag) == bn && !memcmp(&tag, buf + bn - 4, 4)); buf[90] ^= 1; OK(!song_scan(buf, 65000, &tag)); buf[90] ^= 1; }
+    OK(song_unpack(&b, buf, 65000) && !memcmp(a.trk, b.trk, sizeof a.trk) && b.vsrc == 1 && b.vshift == 20 && b.veq[2] == -7);
+    /* a song of 0.1 */
+    { FILE *f = fopen("tests/demo_v1.bin", "rb"); bn = (uint32_t)fread(buf, 1, sizeof buf, f); fclose(f); }
+    OK(song_unpack(&b, buf, bn) && b.n == 8002 && !strcmp(inst_name(b.trk[0].inst), "LIVE KIT") && !strcmp(inst_name(b.trk[8].inst), "STRINGS") && b.vlev == 60 && !b.trk[3].own);
+    OK(song_scan(buf, sizeof buf, 0) == bn);
     printf(fails ? "song: %d FAILED\n" : "song: all ok\n", fails);
     return fails != 0;
 }

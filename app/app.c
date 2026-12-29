@@ -1,14 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * SEIZE: a 16-track MIDI sequencer for the FM-1. Seven pages, a button each, four knobs a page; three knobs that are the
- * same everywhere: SELECT the track, ALGO the bar, PRESET the sound. Part of fm1-base's unity build. */
+ * SEIZE: a 16-track MIDI sequencer for the FM-1. Seven pages, a button each, four knobs a page (ENV again: inside the
+ * sound; FX again: the voice); three knobs that are the same everywhere: SELECT the track, ALGO the bar, PRESET the sound. Part of fm1-base's unity build. */
 #include "fastmath.h"
 #include "song.h"
 #include "synth.h"
+#include "voice.h"
 #include "demo.inc"
+#include "demo_voice.inc"
+#include "gm.inc"
 
-enum { PG_SONG, PG_NOTES, PG_SOUND, PG_MIX, PG_TEMPO, PG_FX, PG_FILES, NPG };
-static const char *const PG_NAME[NPG] = {"SONG", "NOTES", "SOUND", "MIX", "TEMPO", "EFFECTS", "SONGS"};
-static const uint8_t PG_BTN[NPG] = {B_HOME, B_EDIT, B_ENV, B_GLO, B_LFO, B_FX, B_SAVE};
+enum { PG_SONG, PG_NOTES, PG_SOUND, PG_MIX, PG_TEMPO, PG_FX, PG_FILES, PG_WAVES, PG_COLOR, PG_FILTER, PG_SHAPE, PG_MOTION, PG_DRUM, PG_VOICE, PG_VEQ, NPG };
+static const char *const PG_NAME[NPG] = {"SONG", "NOTES", "SOUND", "MIX", "TEMPO", "EFFECTS", "SONGS", "WAVES", "COLOUR", "FILTER", "SHAPE", "MOTION",
+    "DRUMS", "VOICE", "VOICE TONE"};
+static const uint8_t PG_BTN[NPG] = {B_HOME, B_EDIT, B_ENV, B_GLO, B_LFO, B_FX, B_SAVE, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_FX, B_FX};
 #define NDT 6u
 static const char *const DT_NAME[NDT] = {"1/16", "1/8T", "1/8", "1/8.", "1/4", "1/4."};
 static const uint8_t DT_T[NDT] = {48, 64, 96, 144, 192, 255};   /* ticks (1/4. : 288, held under 255 by the line anyway) */
@@ -50,7 +54,8 @@ static struct {
     uint8_t vel;
     int32_t top_n;                      /* the roll's highest note */
     uint8_t knote[NKEYS], ktrk[NKEYS];  /* what a held key plays */
-    uint32_t keep_gen;
+    uint32_t keep_gen, hit_ms;
+    uint8_t drum, drum_note;            /* the drum being changed: its lane, and the key that played it */
 } ui;
 
 /* ----------------------------------------------------------------- text --- */
@@ -81,10 +86,8 @@ static void s_note(char *d, int32_t n)
     s_num(d, n / 12 - 1);
 }
 static void s_pos(char *d, uint32_t t) { s_num(d, (int32_t)(t / BAR) + 1); s_cat(d, "."); s_num(d, (int32_t)(t % BAR / PPQ) + 1); }
-static const char *trk_name(uint32_t t)
-{
-    return song.trk[t].name[0] ? song.trk[t].name : INST_NAME[song.trk[t].inst < NINST ? song.trk[t].inst : 0u];
-}
+static const char *trk_name(uint32_t t) { return song.trk[t].name[0] ? song.trk[t].name : inst_name(song.trk[t].inst); }
+static int32_t key_base(uint32_t trk) { return (inst_kit(song.trk[trk].inst) ? 36 : 53) + 12 * set.oct; }      /* the lowest key: F, a kit's kick */
 
 void app_say(const char *a, const char *b)
 {
@@ -163,6 +166,8 @@ static void clicks(uint32_t a, uint32_t b)
     }
 }
 
+#include "words.inc"
+
 static volatile int32_t ext_ticks;      /* ticks the MIDI clock allows beyond pos */
 static void advance(uint32_t n)
 {
@@ -191,7 +196,7 @@ static void advance(uint32_t n)
     b = a + t;
     if (set.sync == 2u)
         for (le = (a + 7u) / 8u * 8u; le < b; le += 8u) out_rt(0xF8u);
-    if (recording && song.click) clicks(a, b);
+    if ((recording || vrec) && song.click) clicks(a, b);
     le = song.loop_a + song.loop_n;
     if (song.loop && a < le && b >= le) {
         fire(a, le);
@@ -199,12 +204,12 @@ static void advance(uint32_t n)
         fire(song.loop_a, b);
     } else {
         fire(a, b);
-        if (!song.loop && !recording && b >= song_t1) { ended = 1u; playing = 0u; }
+        if (!song.loop && !recording && !vrec && b >= song_t1) { ended = 1u; playing = 0u; }
     }
     pos = b > MAX_TICK ? MAX_TICK : b;
 }
 
-static void half_job(uint32_t n) { synth_voices(1u, n); }
+static void half_job(uint32_t n) { synth_voices(1u, n); words(n); }
 static uint32_t load_pct;
 static uint8_t cut_req;
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -216,6 +221,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     if (cut_req) { cut_req = 0u; synth_cut(); out_run(-1.0f); }
     advance(n);
     out_run((float)n);
+    words_in(n);
     on2 = plat_cpu2_on() && plat_cpu2_run(half_job, n);
     synth_voices(0u, n);
     if (!on2 || plat_cpu2_wait() != 0) half_job(n);
@@ -238,7 +244,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #endif
 }
 
-void app_panic(void) { playing = recording = 0u; cut_req = 1u; }
+void app_panic(void) { playing = recording = vrec = 0u; cut_req = 1u; }
 
 /* ------------------------------------------------------------- the song --- */
 static void tempo_set(void)
@@ -266,6 +272,7 @@ static void stop(void)
     const uint8_t was = playing;
     playing = 0u;
     recording = 0u;
+    vrec = 0u;
     count_in = 0;
     ended = 0u;
     synth_quiet(NTRK);
@@ -306,38 +313,104 @@ static int song_from(const uint8_t *p, uint32_t n)
     return ok;
 }
 
-static struct { uint32_t at, n, base; uint8_t b[256]; int bad; } wr;
+static struct { uint32_t at, n, base, end; uint8_t b[256], bank; int bad; } wr;
+static void wr_open(uint32_t base, uint32_t bytes, int bank)
+{
+    wr.at = wr.n = 0u; wr.bad = 0;
+    wr.base = base; wr.end = bytes; wr.bank = (uint8_t)bank;
+}
 static void wr_put(void *c, uint8_t x)
 {
     (void)c;
-    if (wr.at + wr.n >= SLOT_BYTES) { wr.bad = 1; return; }
+    if (wr.at + wr.n >= wr.end) { wr.bad = 1; return; }
     wr.b[wr.n++] = x;
     if (wr.n == 256u) {
         if (!(wr.at & 0xFFFu) && plat_data_erase(wr.base + wr.at)) wr.bad = 1;
         if (plat_data_write(wr.base + wr.at, wr.b, 256u)) wr.bad = 1;
         wr.at += 256u;
+        if (wr.bank && (wr.at & 0xFFFu) == 0xF00u) wr.at += 256u;   /* (the loader's own, at the end of these sectors) */
         wr.n = 0u;
+    }
+}
+static int wr_close(void) { while (wr.n && !wr.bad) wr_put(0, 0xFFu); return !wr.bad; }
+
+/* The voice is kept behind its song if the 64 KiB have room for both, else in one of two banks of their own. Its tag is
+ * the song's checksum: the one that a song has now is its voice, any other is an old one. */
+static uint32_t tag_at(uint32_t slot) { uint32_t t = 0u; return song_scan(plat_data(SLOT_AT(slot)), SLOT_BYTES - 16u, &t) ? t : 0u; }
+static const vce_t *vce_bank(uint32_t i) { return (const vce_t *)plat_data(BANK_AT(i)); }
+static int voice_save(uint32_t slot, uint32_t bytes, uint32_t tag)
+{
+    const uint32_t n = vce_bytes(&vce), at = (bytes + 4095u) & ~4095u;
+    uint32_t i, k, own = NBANK;
+    vce.tag = tag;
+    vce.sum = vce_sum(&vce);
+    if (at + n <= SLOT_BYTES) wr_open(SLOT_AT(slot) + at, SLOT_BYTES - at, 0);
+    else {
+        for (i = 0u; i < NBANK && own == NBANK; i++) {          /* one that no song needs */
+            const vce_t *q = vce_bank(i);
+            for (k = 0u; k < NSLOT; k++) if (q && k != slot && q->magic == VCE_MAGIC && tag_at(k) == q->tag) break;
+            if (k == NSLOT) own = i;
+        }
+        if (own == NBANK) return 0;
+        wr_open(BANK_AT(own), BANK_BYTES, 1);
+    }
+    for (i = 0u; i < n; i++) wr_put(0, ((const uint8_t *)&vce)[i]);
+    return wr_close();
+}
+static void voice_load(uint32_t slot)   /* with the audio stopped */
+{
+    uint32_t tag = 0u, i, k, bytes = song_scan(plat_data(SLOT_AT(slot)), SLOT_BYTES - 16u, &tag), at = (bytes + 4095u) & ~4095u;
+    vce_new(&vce);
+    if (!bytes) return;
+    for (i = 0u; i <= NBANK; i++) {
+        const uint32_t base = i ? BANK_AT(i - 1u) : SLOT_AT(slot) + at, room = i ? sizeof vce : SLOT_BYTES - at;
+        const uint8_t *q = !i && at + VCE_HEAD > SLOT_BYTES ? 0 : plat_data(base);
+        uint32_t n;
+        if (!q || ((const vce_t *)q)->magic != VCE_MAGIC || ((const vce_t *)q)->tag != tag) continue;
+        for (k = 0u; k < VCE_HEAD; k++) ((uint8_t *)&vce)[k] = q[k];
+        n = vce_bytes(&vce);
+        if (vce_head_ok(&vce) && n <= room) {
+            for (; k < n; k++) ((uint8_t *)&vce)[k] = q[i ? k / 3840u * 4096u + k % 3840u : k];
+            if (vce_ok(&vce)) return;
+        }
+        vce_new(&vce);
     }
 }
 static int song_save(uint32_t slot)
 {
-    if (song_bytes(&song) > SLOT_BYTES) { app_say("SONG TOO BIG", "TO SAVE"); return 0; }
+    uint32_t n = song_bytes(&song), tag;
+    int voice = 1;
+    if (n > SLOT_BYTES - 16u) { app_say("SONG TOO BIG", "TO SAVE"); return 0; }
     stop();
-    wr.at = wr.n = 0u;
-    wr.bad = 0;
-    wr.base = SLOT_AT(slot);
+    words_done();
+    wr_open(SLOT_AT(slot), SLOT_BYTES, 0);
     song_pack(&song, wr_put, 0);
-    while (wr.n) wr_put(0, 0xFFu);
-    if (wr.bad) { app_say("SAVE", "FAILED"); return 0; }
+    if (!wr_close() || !(tag = tag_at(slot))) { app_say("SAVE", "FAILED"); return 0; }
+    if (vce.nfr) voice = voice_save(slot, n, tag);
     set.slot = (uint8_t)slot;
     dirty = 0u;
-    return plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0;
+    if (plat_store_save(OBJ_SETTINGS, &set, sizeof set)) { app_say("SAVE", "FAILED"); return 0; }
+    if (!voice) { dirty = 1u; app_say("NO ROOM FOR", "THE VOICE"); return 0; }
+    return 1;
 }
 static int slot_open(uint32_t i)        /* 0..3, NSLOT the demo, NSLOT + 1 a new song */
 {
-    if (i == NSLOT) return song_from(DEMO, sizeof DEMO);
+    char t[17];
+    const uint8_t *p;
+    if (i < NSLOT) {
+        p = plat_data(SLOT_AT(i));
+        if (!song_peek(p, t)) return 0;
+        words_off();
+        if (!song_from(p, SLOT_BYTES - 16u)) return 0;
+        voice_load(i);
+        return 1;
+    }
+    words_off();
     if (i > NSLOT) return song_from(0, 0u);
-    { char t[17]; const uint8_t *p = plat_data(SLOT_AT(i)); return song_peek(p, t) && song_from(p, SLOT_BYTES - 16u); }
+    if (!song_from(DEMO, sizeof DEMO)) return 0;
+    for (uint32_t k = 0u; k < sizeof DEMO_VOICE; k++) ((uint8_t *)&vce)[k] = DEMO_VOICE[k];
+    if (!vce_ok(&vce)) vce_new(&vce);
+    return 1;
 }
 
 /* ----------------------------------------------------------- live notes --- */
@@ -393,6 +466,23 @@ static void rec_stop(void)
     uint32_t i;
     for (i = 0u; i < 24u; i++) if (pend[i].on) rec_end(i);
     recording = 0u;
+    words_done();
+}
+
+static void set_inst(uint32_t trk, uint32_t i)
+{
+    trk_t *t = &song.trk[trk];
+    if (inst_sings(i)) t->sing = (uint8_t)inst_sings(i);
+    else if (inst_sings(t->inst)) t->sing = 0u;
+    t->inst = (uint8_t)i;
+    t->own = 0u;
+    synth_patch(trk);
+    changed();
+}
+static void own_it(void)                /* the track's sound becomes its own, to be changed */
+{
+    trk_t *t = &song.trk[sel];
+    if (!t->own) { inst_params(t->inst, t->p); t->own = 1u; }
 }
 
 static void midi_poll(void)
@@ -417,7 +507,7 @@ static void midi_poll(void)
         else if ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u) live_off(trk, d1);
         else if ((st & 0xF0u) == 0xB0u) live_ctl(trk, EV_CC, d1, d2);
         else if ((st & 0xF0u) == 0xE0u) live_ctl(trk, EV_BEND, d1, d2);
-        else if ((st & 0xF0u) == 0xC0u && set.in16) { static const uint8_t G[16] = {0, 3, 2, 4, 7, 9, 13, 14, 17, 16, 18, 20, 24, 11, 3, 24}; song.trk[ch].inst = ch == 9u ? INST_KIT : G[d1 >> 3]; changed(); }
+        else if ((st & 0xF0u) == 0xC0u && set.in16) set_inst(ch, ch == 9u ? INST_KIT : GM_INST[d1]);
     }
 }
 
@@ -454,7 +544,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
             b[k++] = (uint8_t)song_peek(plat_data(SLOT_AT(i)), t);
             for (j = 0u; j < 16u; j++) b[k++] = (uint8_t)t[j];
         }
-        sx_send(0x41u, 1u, b, k);
+        sx_send(0x41u, song.bpm10, b, k);           /* (a voice is measured in its ticks) */
         break;
     }
     case 2:                             /* a song comes: v its bytes, then the slot */
@@ -488,6 +578,26 @@ int app_sysex(const uint8_t *p, uint32_t n)
         else sx_send(0x45u, v, q + at, 224u);
         break;
     }
+    case 6:                             /* a voice comes, for the song that is open: v its bytes */
+        rec_stop();
+        stop();
+        words_off();
+        sx_len = v;
+        sx_send(0x46u, v <= sizeof vce && v >= VCE_HEAD, 0, 0u);
+        app_say("RECEIVING", "A VOICE");
+        break;
+    case 7:
+        for (i = 7u; i < n; i += 8u)
+            for (j = 0u; j < 7u && i + 1u + j < n && k < 224u; j++) b[k++] = (uint8_t)(p[i + 1u + j] | (p[i] >> j & 1u) << 7);
+        if (v * 224u + k > sizeof vce) sx_send(0x47u, 0x1FFFFFu, 0, 0u);
+        else { for (i = 0u; i < k; i++) ((uint8_t *)&vce)[v * 224u + i] = b[i]; sx_send(0x47u, v, 0, 0u); }
+        break;
+    case 8:                             /* the end: 1 in the song and saved, 2 in the song */
+        i = vce_head_ok(&vce) && vce_bytes(&vce) == sx_len && vce_ok(&vce);
+        if (!i) vce_new(&vce);
+        else { song.vsrc = VS_REC; changed(); if (set.slot >= NSLOT || !song_save(set.slot)) i = 2u; app_say("VOICE RECEIVED", ""); ui.page = PG_VOICE; }
+        sx_send(0x48u, i, 0, 0u);
+        break;
     default: return 0;
     }
     return 1;
@@ -551,8 +661,10 @@ static void sel_track(int32_t d)
     sel = (uint32_t)clamp((int32_t)sel + d, 0, (int32_t)NTRK - 1);
     if (sel != was) {
         const int32_t i = song_next(&song, sel, ui.cur_t ? ui.cur_t - 1u : 0u, 1);
+        const int kit = inst_kit(song.trk[sel].inst);
         ui.keep_gen = 0xFFFFFFFFu;
         if (i >= 0) ui.cur_n = song.ev[i].note;
+        if (kit ? ui.page >= PG_WAVES && ui.page <= PG_MOTION : ui.page == PG_DRUM) ui.page = PG_SOUND;
     }
 }
 
@@ -604,7 +716,16 @@ static void knob(int k, int32_t d)
         return;
     }
     case PG_SOUND:
-        if (k == 0) t->inst = st8(t->inst, d > 0 ? 1 : -1, 0, NINST - 1);
+        if (k == 0) {
+            uint32_t a = t->inst, f;
+            if (ui.btn >> B_SEL & 1u) {                         /* with SEL: the next family */
+                ui.sel_used = 1u;
+                (void)inst_family(a, &f);
+                if (d > 0) { while (a < NINST && inst_family(a, 0) == inst_family(f, 0)) a++; if (a >= NINST) a = f; }
+                else { a = f; if (a) (void)inst_family(a - 1u, &a); }
+            } else a = st8((uint8_t)a, d, 0, NINST - 1);
+            set_inst(sel, a);
+        }
         else if (k == 1) t->bright = st8(t->bright, d * 2, 0, 100);
         else if (k == 2) t->atk = st8(t->atk, d * 2, 0, 100);
         else t->rel = st8(t->rel, d * 2, 0, 100);
@@ -628,6 +749,29 @@ static void knob(int k, int32_t d)
         else t->cho = st8(t->cho, d * 2, 0, 100);
         tempo_set();
         break;
+    case PG_WAVES: case PG_COLOR: case PG_FILTER: case PG_SHAPE: case PG_MOTION: {
+        const uint32_t i = (uint32_t)(ui.page - PG_WAVES) * 4u + (uint32_t)k;
+        if (ui.page == PG_WAVES && k != 2) { own_it(); t->p[i] = st8(t->p[i], k == 3 ? d : d > 0 ? 1 : -1, 0, k == 3 ? 48 : k ? NOSC - 1 : NWAVES - 1); }
+        else { own_it(); t->p[i] = st8(t->p[i], d * 2, 0, 100); }
+        synth_patch(sel);
+        break;
+    }
+    case PG_DRUM: {
+        dedit_t *e = &t->drm[ui.drum];
+        if (k == 0) e->kit = st8(e->kit, d > 0 ? 1 : -1, 0, NKIT);
+        else if (k == 1) e->tune = (int8_t)clamp(e->tune + d, -24, 24);
+        else if (k == 2) e->decay = (int8_t)clamp(e->decay + d * 2, -50, 50);
+        else e->level = (int8_t)clamp(e->level + d * 2, -50, 50);
+        if (!playing && plat_ms() - ui.hit_ms > 110u) { uint32_t f = plat_lock(); ui.hit_ms = plat_ms(); synth_on(sel, ui.drum_note, 105u, 0u); plat_unlock(f); }
+        break;
+    }
+    case PG_VOICE:
+        if (k == 0) t->sing = st8(t->sing, d * 5, 0, 100);
+        else if (k == 1) song.vsrc = st8(song.vsrc, d > 0 ? 1 : -1, 0, NVS - 1);
+        else if (k == 2) song.vlev = st8(song.vlev, d * 2, 0, 100);
+        else song.vshift = st8(song.vshift, d, 0, 24);
+        break;
+    case PG_VEQ: song.veq[k] = (int8_t)clamp(song.veq[k] + d, -12, 12); break;
     default:
         ui.asked = 0u;
         if (k == 0) { ui.item = st8(ui.item, d > 0 ? 1 : -1, 0, NSLOT + 1); return; }
@@ -650,13 +794,36 @@ static void knob_text(int k, const char **l, char *v, int32_t *pct)
 {
     static const char *const L[NPG][4] = {{"BAR", "ZOOM", "LOOP FROM", "LOOP BARS"}, {"TIME", "PITCH", "LENGTH", "VELOCITY"},
         {"SOUND", "BRIGHT", "ATTACK", "RELEASE"}, {"LEVEL", "PAN", "REVERB", "MIDI OUT"}, {"TEMPO", "GRID", "TIGHTEN", "CLICK"},
-        {"ROOM", "DELAY", "DELAY TIME", "CHORUS"}, {"SONG", "MIDI IN", "CLOCK", "ALL OUT"}};
+        {"ROOM", "DELAY", "DELAY TIME", "CHORUS"}, {"SONG", "MIDI IN", "CLOCK", "ALL OUT"},
+        {"WAVE 1", "WAVE 2", "WAVE 2 MIX", "WAVE 2 PITCH"}, {"UNISON", "FM", "NOISE", "DRIVE"}, {"CUTOFF", "RESONANCE", "ENVELOPE", "ENV TIME"},
+        {"ATTACK", "DECAY", "SUSTAIN", "RELEASE"}, {"VIBRATO", "SPEED", "FILTER MOVE", "GLIDE"}, {"FROM KIT", "TUNE", "DECAY", "LEVEL"},
+        {"TRACK SINGS", "WORDS FROM", "LEVEL", "SIZE"}, {"LOW", "LOW MID", "HIGH MID", "HIGH"}};
+    static const char *const VS[NVS] = {"TAKE", "LIVE", "ROBOT"};
     static const char *const Z[5] = {"ALL", "64", "32", "16", "8"};
     static const char *const SY[3] = {"OWN", "FOLLOW", "SEND"};
     const trk_t *t = &song.trk[sel];
     int32_t p = -1;
     *l = L[ui.page][k];
     v[0] = 0;
+    if (ui.page >= PG_WAVES && ui.page <= PG_MOTION) {
+        uint8_t q[NPAR];
+        const uint32_t i = (uint32_t)(ui.page - PG_WAVES) * 4u + (uint32_t)k;
+        if (t->own) p = t->p[i]; else { inst_params(t->inst, q); p = q[i]; }
+        if (i == P_W1 || i == P_W2) { s_cat(v, wave_name((uint32_t)p)); p = -1; }
+        else if (i == P_ST) { if (p > 24) s_cat(v, "+"); s_num(v, p - 24); p = -1; }
+        else s_num(v, p);
+        *pct = p;
+        return;
+    }
+    if (ui.page == PG_DRUM) {
+        const dedit_t *e = &t->drm[ui.drum];
+        const int32_t x = k == 1 ? e->tune : k == 2 ? e->decay : e->level;
+        if (!k) s_cat(v, e->kit ? KIT_NAME(e->kit - 1u) : "TRACK'S");
+        else { if (x > 0) s_cat(v, "+"); s_num(v, x); p = k == 1 ? (x + 24) * 100 / 48 : x + 50; }
+        *pct = p;
+        return;
+    }
+    if (ui.page == PG_VEQ) { if (song.veq[k] > 0) s_cat(v, "+"); s_num(v, song.veq[k]); s_cat(v, " DB"); *pct = (song.veq[k] + 12) * 100 / 24; return; }
     switch (ui.page * 4 + k) {
     case PG_SONG * 4 + 0: s_num(v, (int32_t)(pos / BAR) + 1); break;
     case PG_SONG * 4 + 1: s_cat(v, Z[ui.zoom]); break;
@@ -682,6 +849,10 @@ static void knob_text(int k, const char **l, char *v, int32_t *pct)
     case PG_FX * 4 + 1: s_num(v, p = t->dly); break;
     case PG_FX * 4 + 2: s_cat(v, DT_NAME[song.dtime % NDT]); break;
     case PG_FX * 4 + 3: s_num(v, p = t->cho); break;
+    case PG_VOICE * 4 + 0: s_num(v, p = t->sing); break;
+    case PG_VOICE * 4 + 1: s_cat(v, VS[song.vsrc < NVS ? song.vsrc : 0]); break;
+    case PG_VOICE * 4 + 2: s_num(v, p = song.vlev); break;
+    case PG_VOICE * 4 + 3: if (song.vshift > 12u) s_cat(v, "+"); s_num(v, song.vshift - 12); p = song.vshift * 100 / 24; break;
     case PG_FILES * 4 + 0: s_cat(v, ui.item == NSLOT ? "DEMO" : ui.item > NSLOT ? "NEW" : ""); if (ui.item < NSLOT) s_num(v, ui.item + 1); break;
     case PG_FILES * 4 + 1: s_cat(v, set.in16 ? "16 CH" : "TRACK"); break;
     case PG_FILES * 4 + 2: s_cat(v, SY[set.sync]); break;
@@ -699,6 +870,15 @@ static void page_set(uint32_t p)
     if (p == PG_NOTES) ui.cur_t = pos / grid() * grid();
     if (p == PG_FILES) ui.item = set.slot;
     if (ann_on()) ann_say(PG_NAME[p], 0, ANN_NOW);
+}
+
+static void page_btn(uint32_t p)        /* the same button again goes on inside: the sound's settings, the voice */
+{
+    const int kit = inst_kit(song.trk[sel].inst);
+    if (PG_BTN[ui.page] != PG_BTN[p]) { page_set(p); return; }
+    if (p == PG_SOUND) page_set(ui.page == PG_SOUND ? kit ? PG_DRUM : PG_WAVES : ui.page >= PG_WAVES && ui.page < PG_MOTION ? ui.page + 1u : PG_SOUND);
+    else if (p == PG_FX) page_set(ui.page == PG_FX ? PG_VOICE : ui.page == PG_VOICE ? PG_VEQ : PG_FX);
+    else page_set(p);
 }
 
 static int sure(uint32_t now, const char *a)    /* the second press within 3 s */
@@ -751,6 +931,7 @@ static void input(void)
     uint32_t keys, btn = plat_buttons(), now = plat_ms(), k, down, up;
     int32_t e;
     midi_poll();
+    words_look();
     if (ended) { ended = 0u; stop(); pos = 0u; }
     touch_poll();
     keys = touch_keys();
@@ -758,9 +939,10 @@ static void input(void)
         const uint32_t b = 1u << k;
         if ((keys & b) && !(ui.keys & b)) {
             const uint32_t v = touch_vel(k);
-            ui.knote[k] = (uint8_t)clamp(53 + (int32_t)k + 12 * set.oct, 0, 127);
+            ui.knote[k] = (uint8_t)clamp(key_base(sel) + (int32_t)k, 0, 127);
             ui.ktrk[k] = (uint8_t)sel;
             if (ui.page == PG_NOTES && !recording) ui.cur_n = ui.knote[k];
+            if (inst_kit(song.trk[sel].inst)) { ui.drum_note = ui.knote[k]; ui.drum = (uint8_t)drum_lane(ui.drum_note); }
             live_on(sel, ui.knote[k], v ? v : 96u);
         } else if (!(keys & b) && (ui.keys & b)) live_off(ui.ktrk[k], ui.knote[k]);
     }
@@ -768,7 +950,7 @@ static void input(void)
     down = btn & ~ui.btn;
     up = ui.btn & ~btn;
     ui.btn = btn;
-    for (k = 0u; k < PG_FILES; k++) if (down >> PG_BTN[k] & 1u) page_set(k);
+    for (k = 0u; k < PG_FILES; k++) if (down >> PG_BTN[k] & 1u) page_btn(k);
     if (down >> B_OCTDN & 1u || down >> B_OCTUP & 1u) {
         char t[8] = "";
         set.oct = (int8_t)clamp(set.oct + (down >> B_OCTUP & 1u ? 1 : -1), -4, 4);
@@ -793,7 +975,38 @@ static void input(void)
     }
     if (down >> B_REC & 1u) ui.rec_t = now ? now : 1u;
     if (ui.rec_t) {
-        if (now - ui.rec_t > 1000u) {
+        const int vp = ui.page == PG_VOICE || ui.page == PG_VEQ;
+        if (vp && now - ui.rec_t > 1000u) {
+            ui.rec_t = 0u;
+            words_done();
+            if (!vce.nfr) app_say("NOTHING", "RECORDED");
+            else if (sure(now, "ERASE THE VOICE?")) {
+                uint32_t f = plat_lock();
+                if (song.loop) { vce_erase(&vce, song.loop_a, song.loop_a + song.loop_n); vce_done(&vce); }
+                else vce_new(&vce);
+                plat_unlock(f);
+                changed();
+                app_say(song.loop ? "ERASED" : "VOICE ERASED", song.loop ? "IN THE LOOP" : "");
+            }
+        } else if (vp && !(btn >> B_REC & 1u)) {
+            ui.rec_t = 0u;
+            if (vrec) { words_done(); app_say("VOICE KEPT", "KNOB 1: WHO SINGS"); }
+            else if (!vin_live) app_say("NO SOUND IN", VIN_HELP);
+            else if (vce.nfr >= VCE_FRAMES - 20u) app_say("THE VOICE IS FULL", "");
+            else {
+                rec_stop();
+                if (!playing) {
+                    refresh();
+                    if (song.loop && (pos < song.loop_a || pos >= song.loop_a + song.loop_n)) pos = song.loop_a;
+                    pos = pos / BAR * BAR;
+                    acc = 0u;
+                    count_in = set.sync == 1u ? 0 : (int32_t)BAR;
+                    playing = 1u;
+                }
+                words_rec();
+                app_say("RECORDING", "YOUR VOICE");
+            }
+        } else if (now - ui.rec_t > 1000u) {
             const uint32_t a = song.loop ? song.loop_a : 0u, b = song.loop ? song.loop_a + song.loop_n : 0xFFFFFFFFu;
             uint32_t f, n;
             ui.rec_t = 0u;
@@ -848,15 +1061,14 @@ static void input(void)
         else go((uint32_t)clamp((int32_t)(pos / BAR) + e, 0, 1364) * BAR);
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
-        song.trk[sel].inst = st8(song.trk[sel].inst, e > 0 ? 1 : -1, 0, NINST - 1);
-        app_say(INST_NAME[song.trk[sel].inst], "");
-        changed();
+        set_inst(sel, st8(song.trk[sel].inst, e, 0, NINST - 1));
+        app_say(inst_name(song.trk[sel].inst), "");
     }
     for (k = 0u; k < 4u; k++) if ((e = plat_enc((int)(EN_K1 + k))) != 0) knob((int)k, e);
     /* (after the knobs: SEL held with a knob moves a note) */
     if (down >> B_SEL & 1u) { ui.sel_t = now ? now : 1u; ui.sel_used = 0u; }
     if (up >> B_SEL & 1u && ui.sel_t) { ui.sel_t = 0u; if (!ui.sel_used) sel_tap(now); }
-    if (ui.sel_t && !ui.sel_used && ui.page != PG_NOTES && ui.page != PG_FILES && now - ui.sel_t > 500u) {
+    if (ui.sel_t && !ui.sel_used && ui.page != PG_NOTES && ui.page != PG_FILES && ui.page != PG_SOUND && now - ui.sel_t > 500u) {
         ui.sel_t = 0u;
         solo = solo == 1u << sel ? 0u : 1u << sel;
         synth_quiet(NTRK);
@@ -864,9 +1076,9 @@ static void input(void)
     }
     {
         uint32_t l = 1u << PG_BTN[ui.page];
-        const uint32_t live = synth_keys(sel, 53 + 12 * set.oct);
+        const uint32_t live = synth_keys(sel, key_base(sel));
         if (playing) l |= LED_PLAY_GREEN;
-        if (recording && (count_in <= 0 || now & 128u)) l |= 1u << B_REC;
+        if ((recording || vrec) && (count_in <= 0 || now & 128u)) l |= 1u << B_REC;
         if (song.loop) l |= 1u << B_SEQ;
         if (dirty) l |= 1u << B_SAVE;
         if (song.trk[sel].mute || solo) l |= 1u << B_SEL;
@@ -891,7 +1103,9 @@ void app_init(void)
     ui.len = 48u;
     ui.cur_n = 60;
     ui.top_n = 72;
+    ui.drum_note = 36u;
     song_new(&song);
+    words_init();
     synth_init(song.trk);
     if (!slot_open(set.slot)) { set.slot = NSLOT; (void)slot_open(NSLOT); }
     (void)plat_cpu2_set(1);
@@ -922,7 +1136,7 @@ int app_expect(const char *w, int *g)
 {
     static const struct { const char *n; int k; } T[] = {{"page", 0}, {"notes", 1}, {"bar", 2}, {"playing", 3}, {"recording", 4}, {"track", 5},
         {"on_track", 6}, {"voices", 7}, {"loop", 8}, {"bpm", 9}, {"dirty", 10}, {"inst", 11}, {"mute", 12}, {"slot", 13}, {"end_bar", 14},
-        {"cur_n", 15}, {"at_cur", 16}, {"tracks", 17}, {"vol", 18}, {"pos", 19}};
+        {"cur_n", 15}, {"at_cur", 16}, {"tracks", 17}, {"vol", 18}, {"pos", 19}, {"sing", 20}, {"voice", 21}, {"pieces", 22}, {"own", 23}, {"drum", 24}, {"vrec", 25}, {"words", 26}};
     uint32_t i;
     for (i = 0u; i < sizeof T / sizeof T[0]; i++) {
         uint32_t k, n = 0u;
@@ -930,7 +1144,7 @@ int app_expect(const char *w, int *g)
         for (k = 0u; k < NTRK; k++) n += song_count(&song, k) != 0u;
         { const int V[] = {ui.page, (int)song.n, (int)(pos / BAR) + 1, playing, recording, (int)sel + 1, (int)song_count(&song, sel), (int)synth_count(),
             song.loop, song.bpm10 / 10, dirty, song.trk[sel].inst, song.trk[sel].mute, set.slot, (int)(song_t1 / BAR), (int)ui.cur_n, cur_ev() >= 0, (int)n,
-            song.trk[sel].vol, (int)pos}; *g = V[T[i].k]; }
+            song.trk[sel].vol, (int)pos, song.trk[sel].sing, vce.nfr, vce.nseg, song.trk[sel].own, ui.drum, vrec, (int)(words_peak * 1000.0f)}; *g = V[T[i].k]; }
         return 1;
     }
     return 0;

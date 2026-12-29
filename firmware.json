@@ -5,7 +5,7 @@
   "author": "Stéphane Vlachos (M00NΔ@RK)",
   "license": "GPL-3.0-only",
   "tagline": "a 16-track MIDI sequencer that shows the whole song",
-  "description": "A 16-track MIDI sequencer for the FM-1: the whole song on one screen, a piano roll, a mixer, 32 voices with 27 sounds, MIDI in and out on 16 channels, and MIDI files in and out from a web page. Inspired by SLOOP and Felucca.",
+  "description": "A 16-track MIDI sequencer for the FM-1: the whole song on one screen, a piano roll, a mixer, a synthesiser on every track, 34 drum kits, a voice that the tracks sing, MIDI in and out on 16 channels, and MIDI files in and out from a web page. Inspired by SLOOP and Felucca.",
   "tags": ["sequencer", "synth", "midi"],
   "install": "https://github.com/svlachos91-max/SEIZE",
   "site": "https://github.com/svlachos91-max/SEIZE",
@@ -16,5 +16,5 @@
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "usb-audio-out", "second-core", "velocity", "pressure", "screen-reader"]
   },
-  "credits": "inspired by SLOOP by isod89 and Felucca by Leo Kuroshita (GPL-3.0); instrument and drum recordings by Versilian Studios (CC0)"
+  "credits": "inspired by SLOOP by isod89 and Felucca by Leo Kuroshita (GPL-3.0), with their synthesised drums; vocoder from CHOIR-1 by Alan Sapede (MIT); instrument and drum recordings by Versilian Studios (CC0)"
 }

@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // MIDI files <-> SEIZE songs (app/song.c's bytes).
-const PPQ = 192, NTRK = 16, MAX_EV = 12000, MAGIC = 0x31455a53, TRK = 21, SLOT_BYTES = 65520;
-const INST = ["GRAND PIANO", "E PIANO", "ORGAN", "VIBES", "NYLON GTR", "DRIVE GTR", "UPRIGHT BASS", "FINGER BASS", "SYNTH BASS",
-  "STRINGS", "STRING STAB", "HARP", "CHOIR AH", "CHOIR OH", "BRASS", "HORN STAB", "FLUTE", "REED", "SYNTH LEAD", "SOFT LEAD",
-  "WARM PAD", "AIR PAD", "SYNTH PLUCK", "BELL", "SWEEP", "LIVE KIT", "808 KIT"];
-const KIT = 25;
-const GM = [0, 0, 0, 0, 1, 1, 1, 1, 23, 23, 3, 3, 3, 3, 23, 3, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 5, 5, 5, 5, 5, 6, 7, 7, 7, 7, 7, 8, 8,
-  9, 9, 9, 9, 9, 10, 11, 10, 9, 9, 9, 9, 12, 13, 12, 15, 14, 14, 14, 14, 14, 14, 14, 14, 17, 17, 17, 17, 17, 17, 17, 17,
-  16, 16, 16, 16, 16, 16, 16, 16, 18, 18, 19, 18, 18, 12, 18, 18, 21, 20, 20, 12, 20, 20, 21, 24, 24, 20, 23, 21, 21, 23, 21, 24,
-  11, 4, 4, 11, 3, 17, 9, 17, 23, 3, 23, 3, 3, 3, 3, 24, 24, 24, 24, 24, 24, 24, 24, 24];
-const TO_GM = [0, 4, 16, 11, 24, 30, 32, 33, 38, 48, 45, 46, 52, 53, 61, 55, 73, 65, 81, 82, 89, 91, 87, 98, 95, 0, 0];
-
+import { INST, KIT, GM, TO_GM, V1 } from "./insts.js";
+const PPQ = 192, NTRK = 16, MAX_EV = 12000, MAGIC = 0x31455a53, SLOT_BYTES = 65520;
 function parseMidi(bytes) {
   let p = 0;
   const u8 = () => { if (p >= bytes.length) throw new Error("cut short"); return bytes[p++]; };
@@ -109,15 +100,20 @@ function packSong(s) {
   const o32 = (v) => b.push(v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255);
   const ovar = (v) => { while (v >= 128) { b.push(v & 127 | 128); v >>= 7; } b.push(v); };
   const str = (t, n) => { for (let i = 0; i < n; i++) b.push(i < t.length ? t.charCodeAt(i) & 127 : 0); };
-  o32(MAGIC); b.push(1); str(s.name, 16);
+  o32(MAGIC); b.push(2); str(s.name, 16);
   const q = Math.round(s.bpm * 10);
   b.push(q & 255, q >> 8, s.loop, s.grid, s.click, s.room, s.dtime, s.dfb);
   o32(s.loopA); o32(s.loopN);
+  b.push(...(s.voice || [0, 60, 12, 0, 0, 0, 0]));
   const none = { name: "", inst: 0, vol: 75, pan: 50, rev: 20, dly: 0, cho: 0, bright: 50, atk: 50, rel: 50, out: 0, tight: 0, mute: 0 };
   for (let i = 0; i < NTRK; i++) {
     const t = s.trk[i] || none;
     str(t.name.slice(0, 8), 9);
-    b.push(t.inst, t.vol, t.pan, t.rev, t.dly, t.cho, t.bright, t.atk, t.rel, t.out, t.tight, t.mute);
+    b.push(t.inst, t.vol, t.pan, t.rev, t.dly, t.cho, t.bright, t.atk, t.rel, t.out, t.tight, t.mute, t.sing || 0, t.own || 0, ...(t.p || new Array(20).fill(0)));
+    const drm = t.drm || [];            // [which of 16 sounds, 4 bytes]
+    const m = drm.reduce((x, d) => x | 1 << d[0], 0);
+    b.push(m & 255, m >> 8);
+    for (const d of drm) b.push(...d[1]);
   }
   const ev = [];
   s.trk.forEach((t, i) => t.ev.forEach((e) => ev.push([e, i])));
@@ -136,11 +132,18 @@ function unpackSong(p) {
   const u8 = () => p[at++], u32 = () => (u8() | u8() << 8 | u8() << 16 | u8() << 24) >>> 0;
   const str = (n) => { let t = "", z = 0; for (let i = 0; i < n; i++) { const c = u8(); if (!c) z = 1; if (!z) t += String.fromCharCode(c); } return t; };
   const rvar = () => { let v = 0, s = 0, b; do { b = u8(); v |= (b & 127) << s; s += 7; } while (b & 128 && s < 28); return v; };
-  if (u32() !== MAGIC || u8() !== 1) throw new Error("no song here");
+  const magic = u32(), v2 = u8() === 2;
+  if (magic !== MAGIC || (!v2 && p[4] !== 1)) throw new Error("no song here");
   const s = { name: str(16), bpm: (u8() | u8() << 8) / 10, loop: u8(), grid: u8(), click: u8(), room: u8(), dtime: u8(), dfb: u8(), loopA: u32(), loopN: u32(), trk: [] };
+  if (v2) s.voice = Array.from({ length: 7 }, u8);
   for (let i = 0; i < NTRK; i++) {
     const t = { name: str(9) };
     for (const k of ["inst", "vol", "pan", "rev", "dly", "cho", "bright", "atk", "rel", "out", "tight", "mute"]) t[k] = u8();
+    if (v2) {
+      t.sing = u8(); t.own = u8(); t.p = Array.from({ length: 20 }, u8); t.drm = [];
+      const m = u8() | u8() << 8;
+      for (let k = 0; k < 16; k++) if (m >> k & 1) t.drm.push([k, [u8(), u8(), u8(), u8()]]);
+    } else t.inst = V1[t.inst] ?? 0;
     t.ev = [];
     s.trk.push(t);
   }
@@ -186,7 +189,15 @@ function writeMidi(s) {
 
 // SysEx: 7 bytes as 8, their top bits first
 const to7 = (d) => { const o = []; for (let i = 0; i < d.length; i += 7) { let h = 0; for (let j = 0; j < 7 && i + j < d.length; j++) h |= d[i + j] >> 7 << j; o.push(h); for (let j = 0; j < 7 && i + j < d.length; j++) o.push(d[i + j] & 127); } return o; };
+// A voice into the flash's picture (app/app.c voice_save): behind its song in the slot's 64 KiB, or in a bank of its own,
+// tagged with the song's checksum.
+function putVoice(img, slot, song, voice) {
+  const base = 0x97000 + 0x10000 * slot, at = (song.length + 4095) & ~4095, v = voice.slice();
+  v.set(song.subarray(song.length - 4), 4);
+  if (at + v.length <= 65536) img.set(v, base + at);
+  else for (let i = 0; i < v.length; i += 3840) img.set(v.subarray(i, i + 3840), 0xe5000 + i / 3840 * 4096);
+}
 const from7 = (d) => { const o = []; for (let i = 0; i < d.length; i += 8) for (let j = 1; j < 8 && i + j < d.length; j++) o.push(d[i + j] | (d[i] >> (j - 1) & 1) << 7); return Uint8Array.from(o); };
 const frame = (cmd, v, more = []) => [0xf0, 0x7d, 0x53, 0x5a, cmd, v & 127, v >> 7 & 127, v >> 14 & 127, ...more, 0xf7];
 
-export { PPQ, INST, KIT, SLOT_BYTES, MAX_EV, parseMidi, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame };
+export { PPQ, putVoice, SLOT_BYTES, MAX_EV, parseMidi, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame };

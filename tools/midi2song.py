@@ -2,14 +2,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """MIDI files -> a SEIZE song (app/song.c's bytes). A file with one instrument is one track; a file's tracks that share a
 channel and program too. midi2song.py OUT NAME [FILE:TRACKNAME:INST:VOL:PAN:REV:DLY:CHO:BRIGHT ...]"""
+import json
 import struct
 import sys
+from pathlib import Path
 import mido
 
 PPQ = 192
-GM = [0, 0, 0, 0, 1, 1, 1, 1, 23, 23, 3, 3, 3, 3, 23, 3] + [2] * 8 + [4, 4, 4, 5, 5, 5, 5, 5] + [6, 7, 7, 7, 7, 7, 8, 8] + \
-     [9, 9, 9, 9, 9, 10, 11, 10] + [9, 9, 9, 9, 12, 13, 12, 15] + [14] * 8 + [17] * 8 + [16] * 8 + [18, 18, 19, 18, 18, 12, 18, 18] + \
-     [21, 20, 20, 12, 20, 20, 21, 24] + [24, 20, 23, 21, 21, 23, 21, 24] + [11, 4, 4, 11, 3, 17, 9, 17] + [23, 3, 23, 3, 3, 3, 3, 24] + [24] * 8
+_I = json.loads((Path(__file__).parent / "insts.json").read_text())
+INST, GM = {n: i for i, n in enumerate(_I["names"])}, _I["gm"]
+NONE = [0] * 20
 
 
 def notes(path):
@@ -47,13 +49,13 @@ def var(v):
 
 
 def pack(name, bpm, tracks, evs, grid=5, loop=(0, 3072)):
-    b = bytearray(struct.pack("<IB", 0x31455A53, 1)) + name.encode()[:16].ljust(16, b"\0")
-    b += struct.pack("<H", round(bpm * 10)) + bytes([0, grid, 1, 60, 3, 35]) + struct.pack("<II", *loop)
+    b = bytearray(struct.pack("<IB", 0x31455A53, 2)) + name.encode()[:16].ljust(16, b"\0")
+    b += struct.pack("<H", round(bpm * 10)) + bytes([0, grid, 1, 60, 3, 35]) + struct.pack("<II", *loop) + bytes([0, 66, 12, 0, 0, 0, 0])
     for i in range(16):
         t = tracks[i] if i < len(tracks) else {}
         b += t.get("name", "").encode()[:8].ljust(9, b"\0")
         b += bytes([t.get("inst", 0), t.get("vol", 75), t.get("pan", 50), t.get("rev", 20), t.get("dly", 0), t.get("cho", 0),
-                    t.get("bright", 50), 50, 50, t.get("out", 0), 0, 0])
+                    t.get("bright", 50), 50, 50, t.get("out", 0), 0, 0, t.get("sing", 0), 0] + NONE + [0, 0])
     evs.sort(key=lambda e: e[0])
     b += struct.pack("<I", len(evs))
     last = 0
@@ -72,8 +74,8 @@ if __name__ == "__main__":
     for i, s in enumerate(specs):
         path, *a = s.split("|")
         ns, bpm = notes(path)
-        keys = ("inst", "vol", "pan", "rev", "dly", "cho", "bright")
-        tracks.append(dict(name=a[0], **{k: int(v) for k, v in zip(keys, a[1:])}))
+        keys = ("vol", "pan", "rev", "dly", "cho", "bright", "sing")
+        tracks.append(dict(name=a[0], inst=INST[a[1]], **{k: int(v) for k, v in zip(keys, a[2:])}))
         evs += [(t, i, n, v, ln) for t, n, v, ln, _ in ns]
         print(f"{i + 1:2} {a[0]:9} {len(ns):5} notes, {min(x[1] for x in ns)}..{max(x[1] for x in ns)}, channels {sorted({x[4] for x in ns})}")
     data = pack(name, bpm, tracks, evs, loop=(8 * 768, 4 * 768))

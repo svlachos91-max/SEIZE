@@ -1,0 +1,45 @@
+# What the web page makes for RemoteFM1: a short song with its voice behind it, a full one with its voice in a bank
+flash_load tests/out/image.bin
+reboot
+wait 900
+press SAVE
+wait 700
+release SAVE
+turn K1 -5 30
+wait 60
+tap SEL
+wait 400
+expect slot 0
+expect tracks 3
+expect voice 4193
+press SAVE
+wait 700
+release SAVE
+turn K1 -5 30
+turn K1 1 30
+wait 60
+tap SEL
+wait 400
+expect slot 1
+expect notes 8002
+expect voice 4193
+# saved again after a change: a new bank, the old one free
+tap HOME
+turn SELECT -15 20
+tap SEL
+wait 60
+expect dirty 1
+tap SAVE
+wait 900
+expect dirty 0
+turn SELECT 1 20
+tap SEL
+wait 60
+tap SAVE
+wait 900
+expect dirty 0
+reboot
+wait 900
+expect slot 1
+expect voice 4193
+expect mute 1
