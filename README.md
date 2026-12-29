@@ -9,11 +9,11 @@ A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on o
 - **It plays by itself:** 32 notes at once, 79 sounds in 11 families, reverb, delay, chorus.
 - **A synthesiser on every track:** two waves (or a recording), unison, FM, noise, drive, a resonant filter, two envelopes, vibrato, filter movement, glide. Start from any sound and change it: the track keeps its own.
 - **34 drum kits:** two of recordings (a drum set, hand percussion) and SLOOP's 32 synthesised ones. Each drum can come from another kit, with its own tuning, length and level.
-- **A voice:** record up to 98 seconds of it (silences are free) over the song, or import a recording from the web page; the tracks you choose sing its words on their notes, through a 16-band vocoder. Or live, or a robot.
+- **A voice:** record up to 98 seconds of it (silences are free) over the song, or import a recording of up to 150 seconds from the web page; the tracks you choose sing its words on their notes, through a 16-band vocoder. Or live, or a robot.
 - **MIDI on 16 channels,** in and out over USB, in from the TRS jack; MIDI clock sent or followed. (The FM-1 has no MIDI out jack: what it plays goes out over USB, through a computer or a phone.)
 - **MIDI files:** the page in `docs/midi` turns them into a song and back (Chrome or Edge).
 - **Undo**, a non-destructive pull to the grid, four songs kept on the FM-1.
-- **The demo** is *Just to be* by Stéphane Vlachos (M00NΔ@RK): 8,002 notes on 16 tracks.
+- **The demo** is *Just to be* by Stéphane Vlachos (M00NΔ@RK): 7,993 notes on 16 tracks, and its words.
 
 Early version: not yet tested on a real FM-1. Install at your own risk.
 
@@ -63,10 +63,10 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.2.0             # app/build/seize-0.2.0.fwsc
-./build.sh --rfm1 --release 0.2.0      # app/build/seize-0.2.0.rfm1 (needs Emscripten)
+./build.sh --release 0.2.1             # app/build/seize-0.2.1.fwsc
+./build.sh --rfm1 --release 0.2.1      # app/build/seize-0.2.1.rfm1 (needs Emscripten)
 ```
 
 ## Licence
 
-GPL-3.0-only (`LICENSE`). Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (MPL-2.0). The recordings in `assets/samples-cc0` are CC0 (Versilian Studios); `tools/sloop_samples.py` and `tools/sampleio.py` come from SLOOP and Felucca, as do the synthesised drums (`app/drums.inc`, `tools/sloop_drumkits.py`). The vocoder comes from [VOXBORG](https://github.com/svlachos91-max/VOXBORG) and CHOIR-1 by Alan Sapede (MIT). The demo song's MIDI files and its words (`vocals.vce`: levels of 16 bands, no sound), in `assets/just-to-be`, are by Stéphane Vlachos.
+GPL-3.0-only (`LICENSE`). Built on [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (MPL-2.0). The recordings in `assets/samples-cc0` are CC0 (Versilian Studios); `tools/sloop_samples.py` and `tools/sampleio.py` come from SLOOP and Felucca, as do the synthesised drums (`app/drums.inc`, `tools/sloop_drumkits.py`). The vocoder comes from [VOXBORG](https://github.com/svlachos91-max/VOXBORG) and CHOIR-1 by Alan Sapede (MIT). The demo song's MIDI files its sung melody (`vocals-sung.mid`, from the recording) and its words (`vocals.vce`: levels of 16 bands, no sound), in `assets/just-to-be`, are by Stéphane Vlachos.

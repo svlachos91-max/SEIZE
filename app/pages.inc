@@ -219,8 +219,8 @@ static void d_voice(void)
     char s[24] = "";
     sub_dots(PG_FX, 2u, PG_VOICE);
     cv_text(8, TOP + 5, &FONT_XS, vrec ? "RECORDING" : vce.nfr ? "THE TAKE" : "NO TAKE YET", vrec ? C_REC : C_WORD);
-    s_num(s, (int32_t)((float)vce.nfr / VCE_HZ));
-    s_cat(s, " OF 98 S");
+    s_num(s, (int32_t)(vce.nfr * 100u / VCE_FRAMES));
+    s_cat(s, "% FULL");
     text_r(196, TOP + 5, &FONT_XS, s, C_SOFT);
     cv_rect(8, TOP + 24, 224, 30, C_ROW);
     voice_strip(8, TOP + 24, 224, 30, 0u, end);

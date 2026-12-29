@@ -49,16 +49,16 @@ const EN = { title: "Songs and voices for SEIZE", intro: "Turn MIDI files into a
   rfmhelp: "Over USB: Chrome or Edge on a computer, the FM-1 running SEIZE. It replaces what is in the song you choose. Without an FM-1, import the .json as a save in RemoteFM1, then open the song with SEL on the SONGS page.",
   get: "Bring songs back", gethelp: "Only songs saved on the FM-1 (SAVE) can be fetched. A RemoteFM1 saves file works too.", look: "Read the FM-1", opensave: "Open a RemoteFM1 save", notes: "notes", free: "free", dl: "MIDI file",
   nomidi: "This browser cannot talk to the FM-1. Use Chrome or Edge on a computer.", nofm: "No FM-1 running SEIZE answered. Check the cable, close other MIDI apps, then try again.", sent: "Sent: the FM-1 has opened the song.", sending: "Sending…", reading: "Reading…",
-  failed: "The FM-1 stopped answering. Try again.", refused: "The FM-1 could not write the song.", big: "Too many notes: at most about 12,000.", made: "File ready.", varies: "the tempo moves in this file: its average is used", merged: "tracks merged to fit 16", voice: "A voice", voicehelp: "Pick a recording of a voice alone (WAV, MP3, M4A). The FM-1's vocoder will say its words on the notes of the tracks that sing. Up to 98 seconds of voice: silences take no room.",
-  vpick: "Choose a recording", vat: "It starts at (seconds)", vonly: "Send only the voice", vdrop: "Remove", listening: "Listening to it…", voiced: "s of voice", vfull: "cut: the voice is longer than 98 s", vbad: "This file could not be read as sound.", vnone: "No voice heard in this file.", sings: "sings", who: "Tick at least one track that sings, on the right of the list.", vsent: "Sent: the voice is in the song open on the FM-1.", vunsaved: "The voice is in the song; press SAVE on the FM-1 to keep it.",
+  failed: "The FM-1 stopped answering. Try again.", refused: "The FM-1 could not write the song.", big: "Too many notes: at most about 12,000.", made: "File ready.", varies: "the tempo moves in this file: its average is used", merged: "tracks merged to fit 16", voice: "A voice", voicehelp: "Pick a recording of a voice alone (WAV, MP3, M4A). The FM-1's vocoder will say its words on the notes of the tracks that sing. Up to 150 seconds of voice: silences take no room.",
+  vpick: "Choose a recording", vat: "It starts at (seconds)", vonly: "Send only the voice", vdrop: "Remove", listening: "Listening to it…", voiced: "s of voice", vfull: "cut: the voice is longer than 150 s", vbad: "This file could not be read as sound.", vnone: "No voice heard in this file.", sings: "sings", who: "Tick at least one track that sings, on the right of the list.", vsent: "Sent: the voice is in the song open on the FM-1.", vunsaved: "The voice is in the song; press SAVE on the FM-1 to keep it.",
   nothing: "No SEIZE song in this file.", unread: "could not be read" };
 const FR = { title: "Morceaux et voix pour SEIZE", intro: "Transforme des fichiers MIDI en un morceau de 16 pistes pour ton FM-1, donne-lui une voix, et récupère tes morceaux en fichiers MIDI. Tout se passe dans cette page : rien n'est envoyé sur Internet.",
   drop: "Dépose des fichiers MIDI ici, ou clique pour choisir", drop2: "Un fichier avec plusieurs pistes, ou un fichier par instrument", name: "Nom", tempo: "Tempo", send: "L'envoyer au FM-1", sendb: "Envoyer par USB", rfm: "Enregistrer pour RemoteFM1 (.json)",
   rfmhelp: "Par USB : Chrome ou Edge sur un ordinateur, avec SEIZE sur le FM-1. Le morceau choisi est remplacé. Sans FM-1, importe le .json comme sauvegarde dans RemoteFM1, puis ouvre le morceau avec SEL dans la page SONGS.",
   get: "Récupérer des morceaux", gethelp: "Seuls les morceaux enregistrés sur le FM-1 (SAVE) peuvent être lus. Un fichier de sauvegardes RemoteFM1 marche aussi.", look: "Lire le FM-1", opensave: "Ouvrir une sauvegarde RemoteFM1", notes: "notes", free: "libre", dl: "Fichier MIDI",
   nomidi: "Ce navigateur ne peut pas parler au FM-1. Utilise Chrome ou Edge sur un ordinateur.", nofm: "Aucun FM-1 avec SEIZE n'a répondu. Vérifie le câble, ferme les autres applis MIDI, puis réessaie.", sent: "Envoyé : le FM-1 a ouvert le morceau.", sending: "Envoi…", reading: "Lecture…",
-  failed: "Le FM-1 ne répond plus. Réessaie.", refused: "Le FM-1 n'a pas pu écrire le morceau.", big: "Trop de notes : 12 000 environ au maximum.", made: "Fichier prêt.", varies: "le tempo bouge dans ce fichier : j'utilise sa moyenne", merged: "pistes réunies pour tenir en 16", voice: "Une voix", voicehelp: "Choisis l'enregistrement d'une voix seule (WAV, MP3, M4A). Le vocoder du FM-1 dira ses paroles sur les notes des pistes qui chantent. Jusqu'à 98 secondes de voix : les silences ne prennent pas de place.",
-  vpick: "Choisir un enregistrement", vat: "Il commence à (secondes)", vonly: "Envoyer seulement la voix", vdrop: "Retirer", listening: "Écoute en cours…", voiced: "s de voix", vfull: "coupé : la voix dépasse 98 s", vbad: "Impossible de lire ce fichier comme un son.", vnone: "Aucune voix entendue dans ce fichier.", sings: "chante", who: "Coche au moins une piste qui chante, à droite de la liste.", vsent: "Envoyé : la voix est dans le morceau ouvert sur le FM-1.", vunsaved: "La voix est dans le morceau ; appuie sur SAVE sur le FM-1 pour la garder.",
+  failed: "Le FM-1 ne répond plus. Réessaie.", refused: "Le FM-1 n'a pas pu écrire le morceau.", big: "Trop de notes : 12 000 environ au maximum.", made: "Fichier prêt.", varies: "le tempo bouge dans ce fichier : j'utilise sa moyenne", merged: "pistes réunies pour tenir en 16", voice: "Une voix", voicehelp: "Choisis l'enregistrement d'une voix seule (WAV, MP3, M4A). Le vocoder du FM-1 dira ses paroles sur les notes des pistes qui chantent. Jusqu'à 150 secondes de voix : les silences ne prennent pas de place.",
+  vpick: "Choisir un enregistrement", vat: "Il commence à (secondes)", vonly: "Envoyer seulement la voix", vdrop: "Retirer", listening: "Écoute en cours…", voiced: "s de voix", vfull: "coupé : la voix dépasse 150 s", vbad: "Impossible de lire ce fichier comme un son.", vnone: "Aucune voix entendue dans ce fichier.", sings: "chante", who: "Coche au moins une piste qui chante, à droite de la liste.", vsent: "Envoyé : la voix est dans le morceau ouvert sur le FM-1.", vunsaved: "La voix est dans le morceau ; appuie sur SAVE sur le FM-1 pour la garder.",
   nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
 const T = navigator.language.startsWith("fr") ? FR : EN, $ = (i) => document.getElementById(i);
 document.documentElement.lang = T === FR ? "fr" : "en";
@@ -117,22 +117,30 @@ addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove
 $("name").oninput = () => (song.name = $("name").value.toUpperCase().replace(/[^\x20-\x7e]/g, ""));
 // what the FM-1 would hear: its own vocoder, compiled for the page
 let ear = null;
-async function analyse(bpm) {
-  if (voice.bytes && voice.bpm === bpm && voice.at === +$("vat").value) return voice.bytes;
+async function analyse(bpm, map) {
+  if (!map) map = [[0, 0], [600, 600 * bpm * 3.2]];           // 192 ticks a beat
+  const key = JSON.stringify([map, +$("vat").value]);
+  if (voice.bytes && voice.key === key) return voice.bytes;
   if (!ear) ear = (await WebAssembly.instantiate(Uint8Array.from(atob(VOICE_WASM), (c) => c.charCodeAt(0)), new Proxy({}, { get: () => new Proxy({}, { get: () => () => 0 }) }))).instance.exports;
   if (ear._initialize && !ear.ready) try { ear._initialize(); } catch { /* once is enough */ }
   say(T.listening); prog(0);
-  voice.bpm = bpm; voice.at = +$("vat").value; voice.full = false;
-  ear.vstart(bpm, voice.at);
+  voice.key = key;
   const p = voice.pcm;
-  for (let i = 0, k = 0; i < p.length; i += 4096, k++) {
-    const f = new Float32Array(ear.memory.buffer, ear.vin(), 4096);
-    f.fill(0); f.set(p.subarray(i, i + 4096));
-    if (!ear.vfeed(4096)) { voice.full = true; break; }
-    if (k % 100 === 99) { prog(i / p.length); await new Promise((r) => setTimeout(r)); }
+  // the words where the notes are, though the tempo moves; a long voice gets fewer moments a second
+  ear.vclear(); for (const [a, b] of map) ear.vmap(a - +$("vat").value, b);
+  let rate = 46;
+  for (;; rate -= 4) {
+    voice.full = false; ear.vstart(rate);
+    for (let i = 0, k = 0; i < p.length; i += 4096, k++) {
+      const f = new Float32Array(ear.memory.buffer, ear.vin(), 4096);
+      f.fill(0); f.set(p.subarray(i, i + 4096));
+      if (!ear.vfeed(4096)) { voice.full = true; break; }
+      if (k % 100 === 99) { prog(i / p.length); await new Promise((r) => setTimeout(r)); }
+    }
+    if (!voice.full || rate <= 30) break;
   }
   const n = ear.vend();
-  voice.secs = ear.vframes() / 46;
+  voice.secs = ear.vframes() / rate;
   voice.bytes = n ? new Uint8Array(ear.memory.buffer, ear.vout(), n).slice() : null;
   prog(null); say("");
   $("vlen").textContent = `${voice.secs.toFixed(0)} ${T.voiced}` + (voice.full ? ` · ${T.vfull}` : "");
@@ -155,7 +163,7 @@ async function hear(f) {
     if (!song.trk.some((t) => t.sing)) song.trk.forEach((t) => { if (/VOCAL|VOX|VOICE|VOIX|CHANT|LEAD V|SING/.test(t.name) && !/BACK/.test(t.name)) { t.sing = 100; t.inst = INST.indexOf("VOCODER"); } });
     show();
   }
-  try { await analyse(song ? song.bpm : 120); } catch (e) { voice = null; $("vinfo").hidden = true; if (song) show(); prog(null); say(e.message, "bad"); return; }
+  try { await analyse(song ? song.bpm : 120, song && song.map); } catch (e) { voice = null; $("vinfo").hidden = true; if (song) show(); prog(null); say(e.message, "bad"); return; }
   if (song && !song.trk.some((t) => t.sing)) say(T.who);
 }
 $("vpick").onclick = () => $("vfile").click();
@@ -195,7 +203,7 @@ const busy = (b = working) => { working = b; for (const i of ["go", "rfm", "look
 $("go").onclick = async () => {
   busy(true); say(T.sending); prog(0);
   try {
-    const v = voice && await analyse(Math.round(song.bpm * 10) / 10), p = packSong(song), l = await connect();
+    const v = voice && await analyse(song.bpm, song.map), p = packSong(song), l = await connect();
     say(T.sending);
     if (!(await l.ask(2, p.length, [+$("slot").value], 9000)).v) throw new Error(T.refused);
     const n = Math.ceil(p.length / 224);
@@ -213,9 +221,9 @@ async function toRemote() {
   const at = 0x97000 + 0x10000 * +$("slot").value, p = packSong(song);
   img.set(p, at);
   if (voice) {
-try { putVoice(img, +$("slot").value, p, await analyse(Math.round(song.bpm * 10) / 10)); } catch (e) { say(e.message, "bad"); return; }
+try { putVoice(img, +$("slot").value, p, await analyse(song.bpm, song.map)); } catch (e) { say(e.message, "bad"); return; }
   }
-  save(`${fname(song)}-remotefm1.json`, JSON.stringify({ format: "remotefm1-saves", version: 1, exported: now, saves: [{ fw: "seize", engine: "rfm1", version: "0.2.0", name: song.name || "SEIZE", saved: now, bytes: b64(img) }] }), "application/json");
+  save(`${fname(song)}-remotefm1.json`, JSON.stringify({ format: "remotefm1-saves", version: 1, exported: now, saves: [{ fw: "seize", engine: "rfm1", version: "0.2.1", name: song.name || "SEIZE", saved: now, bytes: b64(img) }] }), "application/json");
   say(T.made, "good");
 }
 function list(songs) {

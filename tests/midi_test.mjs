@@ -5,7 +5,7 @@ import { putVoice, buildSong, packSong, unpackSong, writeMidi, parseMidi, count,
 const dir = new URL("../assets/just-to-be/", import.meta.url), out = new URL("out/", import.meta.url);
 let bad = 0;
 const ok = (c, w) => { console.log(c ? "  ok  " : "  FAIL", w); bad += !c; };
-const files = readdirSync(dir).filter((f) => /\.mid$/.test(f)).sort().map((f) => ({ name: f, bytes: new Uint8Array(readFileSync(new URL(f, dir))) }));
+const files = readdirSync(dir).filter((f) => /\.mid$/.test(f) && !/sung/.test(f)).sort().map((f) => ({ name: f, bytes: new Uint8Array(readFileSync(new URL(f, dir))) }));
 const s = buildSong(files, "Just to be"), p = packSong(s);
 ok(s.trk.length <= 16 && count(s) === 8002, `${files.length} files: ${s.trk.length} tracks, ${count(s)} notes, ${s.bpm.toFixed(1)} bpm, ${p.length} bytes`);
 const u = unpackSong(p);
@@ -24,7 +24,7 @@ l.push(hex(frame(4, 0)), "wait 200", "expect_sysex F0 7D 53 5A 44 01 00 00 F7", 
 const v = new Uint8Array(readFileSync(new URL("vocals.vce", dir)));
 l.push("tap PLAY", "wait 100", hex(frame(6, v.length)), "wait 50", "expect_sysex F0 7D 53 5A 46 01 00 00 F7");
 for (let i = 0; i * 224 < v.length; i++) l.push(hex(frame(7, i, to7(v.subarray(i * 224, i * 224 + 224)))), "wait 3");
-l.push(hex(frame(8, 0)), "wait 600", "expect_sysex F0 7D 53 5A 48 01 00 00 F7", "expect voice 4193", "reboot", "wait 900", "expect voice 4193", "expect slot 2", "expect notes 8002");
+l.push(hex(frame(8, 0)), "wait 600", "expect_sysex F0 7D 53 5A 48 01 00 00 F7", "expect voice 4317", "reboot", "wait 900", "expect voice 4317", "expect slot 2", "expect notes 8002");
 { const img = new Uint8Array(0x100000).fill(255), q = packSong({ ...s, trk: s.trk.slice(0, 3) }); img.set(q, 0x97000); putVoice(img, 0, q, v); img.set(p, 0xa7000); putVoice(img, 1, p, v); writeFileSync(new URL("image.bin", out), img);
   ok(Buffer.from(img.subarray(0x97000, 0xa7000)).includes("SZV1") && Buffer.from(img.subarray(0xe5000)).includes("SZV1"), "a voice goes behind a short song, or into a bank"); }
 writeFileSync(new URL("sysex.txt", out), l.join("\n") + "\n");

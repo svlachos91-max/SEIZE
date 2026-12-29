@@ -1,7 +1,7 @@
 # The demo, the pages
 wait 900
 expect page 0
-expect notes 8002
+expect notes 7993
 expect tracks 16
 expect end_bar 171
 shot song.png

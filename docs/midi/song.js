@@ -51,19 +51,22 @@ function parseMidi(bytes) {
   }
   // one tempo: the song keeps its length
   tempos.sort((x, y) => x[0] - y[0]);
+  // (map: its real seconds and ticks, for a voice recorded over it)
   let min = 0, last = 0, bpm = 120;
-  for (const [t, b] of tempos) { min += (t - last) / PPQ / bpm; last = t; bpm = b; }
+  const map = [[0, 0]];
+  for (const [t, b] of tempos) { min += (t - last) / PPQ / bpm; if (t > last) map.push([min * 60, t]); last = t; bpm = b; }
+  map.push([min * 60 + 600, last + 600 * PPQ * bpm / 60]);
   min += Math.max(0, end - last) / PPQ / bpm;
-  return { notes, ctl, bpm: min > 0 ? end / PPQ / min : bpm, varies: tempos.length > 1 && tempos.some(([, b]) => Math.abs(b - tempos[0][1]) > 0.5), end };
+  return { notes, ctl, bpm: min > 0 ? end / PPQ / min : bpm, varies: tempos.length > 1 && tempos.some(([, b]) => Math.abs(b - tempos[0][1]) > 0.5), end, map };
 }
 
 // files: [{name, bytes}] -> a song of at most 16 tracks: a track an instrument of each file
 function buildSong(files, title) {
   const parts = new Map();
-  let bpm = 120, varies = false, end = -1;
+  let bpm = 120, varies = false, end = -1, map = null;
   for (const f of files) {
     const m = parseMidi(f.bytes), base = f.name.replace(/\.midi?$/i, "").replace(/^.*\(([^()]*)\)$/, "$1");
-    if (m.end > end) { end = m.end; bpm = m.bpm; }
+    if (m.end > end) { end = m.end; bpm = m.bpm; map = m.map; }
     varies = varies || m.varies;
     const mine = new Map();
     for (const e of m.notes) {
@@ -90,7 +93,7 @@ function buildSong(files, title) {
     t.name = s.slice(0, 8);
     Object.assign(t, { vol: t.inst >= KIT ? 90 : 68, pan: 50, rev: t.inst >= KIT || (t.inst > 5 && t.inst < 9) ? 8 : 26, dly: 0, cho: 0, bright: 56, atk: 50, rel: 50, out: 0, tight: 0, mute: 0 });
   }
-  return { name: title.normalize("NFD").replace(/[^\x20-\x7e]/g, "").toUpperCase().slice(0, 16), bpm: Math.min(300, Math.max(30, bpm)), loop: 0, grid: 5, click: 1, room: 55, dtime: 3, dfb: 35, loopA: 0, loopN: 4 * PPQ * 4, trk, varies, merged };
+  return { name: title.normalize("NFD").replace(/[^\x20-\x7e]/g, "").toUpperCase().slice(0, 16), bpm: Math.min(300, Math.max(30, bpm)), loop: 0, grid: 5, click: 1, room: 55, dtime: 3, dfb: 35, loopA: 0, loopN: 4 * PPQ * 4, trk, varies, merged, map };
 }
 
 const count = (s) => s.trk.reduce((n, t) => n + t.ev.length, 0);
