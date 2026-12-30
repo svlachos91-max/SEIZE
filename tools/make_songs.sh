@@ -46,3 +46,39 @@ python3 tools/midi2song.py docs/midi/songs/following-you-home.song "FOLLOW YOU H
  "$D/fx.mid@81|LEAD FX|SOFT LEAD|76|60|44|30|0|56" \
  "$D/fx.mid@k|HITS|SYNTHWV KIT|76|50|40|0|0|50"
 cp "$D/vocals.vce" docs/midi/songs/following-you-home.voice
+D=assets/two-strangers
+python3 tools/midi2song.py docs/midi/songs/two-strangers.song "TWO STRANGERS" \
+ "$D/drums.mid|DRUMS|VINTAGE KIT|80|50|18|0|0|50" \
+ "$D/percussion.mid|SHAKER|VINTAGE KIT|64|60|20|0|0|50" \
+ "$D/synth.mid@k|HATS|VINTAGE KIT|60|40|20|0|0|50" \
+ "$D/bass.mid|BASS|FINGER BASS|84|50|6|0|0|54" \
+ "$D/vocals-sung.mid|VOCALS|VOCODER|94|50|30|16|0|52|100" \
+ "$D/backing-vocals.mid@54|BACKING|CHOIR AH|66|50|44|10|50|58|45" \
+ "$D/backing-vocals.mid@50|CHOIR 2|CHOIR OO|64|44|46|0|40|56" \
+ "$D/guitar.mid|GUITAR|CLEAN GTR|74|34|28|16|15|54" \
+ "$D/keyboard.mid@4|KEYS|E PIANO|76|62|28|10|20|54" \
+ "$D/keyboard.mid@27|GUITAR 2|MUTED GTR|74|66|28|16|0|54" \
+ "$D/strings.mid|STRINGS|SLOW STRINGS|68|44|46|0|20|54" \
+ "$D/synth.mid@89|PAD|WARM PAD|68|56|42|0|30|52" \
+ "$D/synth.mid@27|PLUCK|SYNTH PLUCK|64|66|30|22|0|54" \
+ "$D/brass.mid|BRASS|BRASS|64|50|40|0|0|52" \
+ "$D/fx.mid|FX|GLASS|60|58|54|30|0|52"
+cp "$D/vocals.vce" docs/midi/songs/two-strangers.voice
+D=assets/bonne-route
+python3 tools/midi2song.py docs/midi/songs/bonne-route.song "BONNE ROUTE" \
+ "$D/drums.mid|DRUMS|BOOMBAP KIT|59|50|18|6|0|50" \
+ "$D/percussion.mid|PERC|BOOMBAP KIT|49|58|28|14|0|50" \
+ "$D/fx.mid|FX|BOOMBAP KIT|50|50|40|0|0|50" \
+ "$D/bass.mid|BASS|FINGER BASS|62|50|6|0|0|50" \
+ "$D/vocals-sung.mid|VOCALS|VOCODER|68|50|34|22|0|54|100" \
+ "$D/backing-vocals.mid|BACKING|CHOIR AH|49|50|48|18|50|58|45" \
+ "$D/guitar.mid@28|GUITAR|MUTED GTR|56|34|30|28|0|54" \
+ "$D/guitar.mid@50|STRINGS 2|70S STRINGS|49|40|44|0|30|52" \
+ "$D/keyboard.mid@89|PAD|WARM PAD|52|56|44|0|30|50" \
+ "$D/keyboard.mid@4|KEYS|E PIANO|58|62|32|20|20|54" \
+ "$D/strings.mid|STRINGS|SLOW STRINGS|52|44|46|0|20|54" \
+ "$D/synth.mid@89|SYN PAD|AIR PAD|50|46|46|0|20|52" \
+ "$D/synth.mid@4|BELLS|FM PIANO|52|64|36|24|0|54" \
+ "$D/synth.mid@81|LEAD|SOFT LEAD|46|60|38|28|0|50" \
+ "$D/woodwinds.mid|FLUTE|FLUTE|56|54|42|18|0|52"
+cp "$D/vocals.vce" docs/midi/songs/bonne-route.voice
