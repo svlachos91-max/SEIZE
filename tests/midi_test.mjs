@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The web page's side: the demo's MIDI files -> a song -> MIDI -> the same notes; and a script that sends it to the simulator.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { putVoice, buildSong, packSong, unpackSong, writeMidi, parseMidi, count, to7, frame } from "../docs/midi/song.js";
+import { putVoice, getVoice, buildSong, packSong, unpackSong, writeMidi, parseMidi, count, to7, frame } from "../docs/midi/song.js";
 const dir = new URL("../assets/just-to-be/", import.meta.url), out = new URL("out/", import.meta.url);
 let bad = 0;
 const ok = (c, w) => { console.log(c ? "  ok  " : "  FAIL", w); bad += !c; };
@@ -26,6 +26,9 @@ l.push("tap PLAY", "wait 100", hex(frame(6, v.length)), "wait 50", "expect_sysex
 for (let i = 0; i * 224 < v.length; i++) l.push(hex(frame(7, i, to7(v.subarray(i * 224, i * 224 + 224)))), "wait 3");
 l.push(hex(frame(8, 0)), "wait 600", "expect_sysex F0 7D 53 5A 48 01 00 00 F7", "expect voice 4443", "reboot", "wait 900", "expect voice 4443", "expect slot 2", "expect notes 8002");
 { const img = new Uint8Array(0x100000).fill(255), q = packSong({ ...s, trk: s.trk.slice(0, 3) }); img.set(q, 0x97000); putVoice(img, 0, q, v); img.set(p, 0xa7000); putVoice(img, 1, p, v); writeFileSync(new URL("image.bin", out), img);
-  ok(Buffer.from(img.subarray(0x97000, 0xa7000)).includes("SZV1") && Buffer.from(img.subarray(0xe5000)).includes("SZV1"), "a voice goes behind a short song, or into a bank"); }
+  ok(Buffer.from(img.subarray(0x97000, 0xa7000)).includes("SZV1") && Buffer.from(img.subarray(0xe5000)).includes("SZV1"), "a voice goes behind a short song, or into a bank");
+  const same = (x) => x && x.length === v.length && x.every((b, i) => b === v[i] || (i > 3 && i < 8));
+  ok(same(getVoice(img, 0)) && same(getVoice(img, 1)) && !getVoice(img, 2), "and is found again");
+  }
 writeFileSync(new URL("sysex.txt", out), l.join("\n") + "\n");
 process.exit(bad ? 1 : 0);

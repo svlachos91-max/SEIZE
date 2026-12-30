@@ -38,33 +38,33 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;acc
 <progress id="pr" max="1" value="0" hidden></progress><div id="say" role="status"></div>
 <h2 data-t="get"></h2>
 <p data-t="gethelp"></p>
-<div class="bar"><button id="look" data-t="look"></button><button id="opensave" data-t="opensave"></button><input id="savefile" type="file" accept=".json" hidden></div><div id="slots"></div>
+<div class="bar"><button id="look" data-t="look"></button><button id="opensave" data-t="opensave"></button><input id="savefile" type="file" accept=".json,.bin,.fm1save" hidden></div><div id="slots"></div>
 </main>
 <script type="module">
 import { INST, FAMS } from "./insts.js";
 import { VOICE_WASM } from "./voicewasm.js";
-import { putVoice, SLOT_BYTES, MAX_EV, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame } from "./song.js";
+import { putVoice, getVoice, SLOT_BYTES, MAX_EV, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame } from "./song.js";
 const EN = { title: "Songs and voices for SEIZE", intro: "Turn MIDI files into a 16-track song for your FM-1, give it a voice, and bring songs back as MIDI files. Everything happens in this page: nothing is uploaded.",
-  drop: "Drop MIDI files here, or click to choose", drop2: "One file with several tracks, or one file per instrument", name: "Name", tempo: "Tempo", send: "Send it to the FM-1", sendb: "Send over USB", rfm: "Save for RemoteFM1 (.json)",
-  rfmhelp: "Over USB: Chrome or Edge on a computer, the FM-1 running SEIZE. It replaces what is in the song you choose. Without an FM-1, import the .json as a save in RemoteFM1, then open the song with SEL on the SONGS page.",
+  drop: "Drop MIDI files here, or click to choose", drop2: "One file with several tracks, or one file per instrument", name: "Name", tempo: "Tempo", send: "Send it to the FM-1", sendb: "Send over USB", edit: "Change it here", editing: "Opened. Choose a voice, tick who sings, then save or send.", rfm: "Save for RemoteFM1",
+  rfmhelp: "Over USB: Chrome or Edge on a computer, the FM-1 running SEIZE. It replaces what is in the song you choose. Without an FM-1, load SEIZE in RemoteFM1, then menu, SAVES, Import..., and pick the save in the list. The song is on the SONGS page (hold SAVE), open it with SEL.",
   get: "Bring songs back", gethelp: "Only songs saved on the FM-1 (SAVE) can be fetched. A RemoteFM1 saves file works too.", look: "Read the FM-1", opensave: "Open a RemoteFM1 save", notes: "notes", free: "free", dl: "MIDI file",
   nomidi: "This browser cannot talk to the FM-1. Use Chrome or Edge on a computer.", nofm: "No FM-1 running SEIZE answered. Check the cable, close other MIDI apps, then try again.", sent: "Sent: the FM-1 has opened the song.", sending: "Sending…", reading: "Reading…",
   failed: "The FM-1 stopped answering. Try again.", refused: "The FM-1 could not write the song.", big: "Too many notes: at most about 12,000.", made: "File ready.", varies: "the tempo moves in this file: its average is used", merged: "tracks merged to fit 16", voice: "A voice", voicehelp: "Pick a recording of a voice alone (WAV, MP3, M4A). The FM-1's vocoder will say its words on the notes of the tracks that sing. Up to 170 seconds of voice: silences take no room.",
   vpick: "Choose a recording", vat: "It starts at (seconds)", vonly: "Send only the voice", vdrop: "Remove", listening: "Listening to it…", voiced: "s of voice", vfull: "cut: the voice is longer than 170 s", vbad: "This file could not be read as sound.", vnone: "No voice heard in this file.", sings: "sings", who: "Tick at least one track that sings, on the right of the list.", vsent: "Sent: the voice is in the song open on the FM-1.", vunsaved: "The voice is in the song; press SAVE on the FM-1 to keep it.",
-  nothing: "No SEIZE song in this file.", unread: "could not be read" };
+  noroom: "No room left for this voice: this save already holds two big songs with a voice.", nothing: "No SEIZE song in this file.", unread: "could not be read" };
 const FR = { title: "Morceaux et voix pour SEIZE", intro: "Transforme des fichiers MIDI en un morceau de 16 pistes pour ton FM-1, donne-lui une voix, et récupère tes morceaux en fichiers MIDI. Tout se passe dans cette page : rien n'est envoyé sur Internet.",
-  drop: "Dépose des fichiers MIDI ici, ou clique pour choisir", drop2: "Un fichier avec plusieurs pistes, ou un fichier par instrument", name: "Nom", tempo: "Tempo", send: "L'envoyer au FM-1", sendb: "Envoyer par USB", rfm: "Enregistrer pour RemoteFM1 (.json)",
-  rfmhelp: "Par USB : Chrome ou Edge sur un ordinateur, avec SEIZE sur le FM-1. Le morceau choisi est remplacé. Sans FM-1, importe le .json comme sauvegarde dans RemoteFM1, puis ouvre le morceau avec SEL dans la page SONGS.",
+  drop: "Dépose des fichiers MIDI ici, ou clique pour choisir", drop2: "Un fichier avec plusieurs pistes, ou un fichier par instrument", name: "Nom", tempo: "Tempo", send: "L'envoyer au FM-1", sendb: "Envoyer par USB", edit: "Modifier ici", editing: "Ouvert. Choisis une voix, coche les pistes qui chantent, puis enregistre ou envoie.", rfm: "Enregistrer pour RemoteFM1",
+  rfmhelp: "Par USB : Chrome ou Edge sur un ordinateur, avec le FM-1 sous SEIZE. Le morceau remplace celui de l'emplacement choisi. Sans FM-1 : charge SEIZE dans RemoteFM1, puis menu, SAVES, Import..., et choisis la sauvegarde dans la liste. Le morceau est dans la page SONGS (SAVE gardé appuyé), ouvre-le avec SEL.",
   get: "Récupérer des morceaux", gethelp: "Seuls les morceaux enregistrés sur le FM-1 (SAVE) peuvent être lus. Un fichier de sauvegardes RemoteFM1 marche aussi.", look: "Lire le FM-1", opensave: "Ouvrir une sauvegarde RemoteFM1", notes: "notes", free: "libre", dl: "Fichier MIDI",
   nomidi: "Ce navigateur ne peut pas parler au FM-1. Utilise Chrome ou Edge sur un ordinateur.", nofm: "Aucun FM-1 avec SEIZE n'a répondu. Vérifie le câble, ferme les autres applis MIDI, puis réessaie.", sent: "Envoyé : le FM-1 a ouvert le morceau.", sending: "Envoi…", reading: "Lecture…",
   failed: "Le FM-1 ne répond plus. Réessaie.", refused: "Le FM-1 n'a pas pu écrire le morceau.", big: "Trop de notes : 12 000 environ au maximum.", made: "Fichier prêt.", varies: "le tempo bouge dans ce fichier : j'utilise sa moyenne", merged: "pistes réunies pour tenir en 16", voice: "Une voix", voicehelp: "Choisis l'enregistrement d'une voix seule (WAV, MP3, M4A). Le vocoder du FM-1 dira ses paroles sur les notes des pistes qui chantent. Jusqu'à 170 secondes de voix : les silences ne prennent pas de place.",
   vpick: "Choisir un enregistrement", vat: "Il commence à (secondes)", vonly: "Envoyer seulement la voix", vdrop: "Retirer", listening: "Écoute en cours…", voiced: "s de voix", vfull: "coupé : la voix dépasse 170 s", vbad: "Impossible de lire ce fichier comme un son.", vnone: "Aucune voix entendue dans ce fichier.", sings: "chante", who: "Coche au moins une piste qui chante, à droite de la liste.", vsent: "Envoyé : la voix est dans le morceau ouvert sur le FM-1.", vunsaved: "La voix est dans le morceau ; appuie sur SAVE sur le FM-1 pour la garder.",
-  nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
+  noroom: "Plus de place pour cette voix : cette sauvegarde contient déjà deux gros morceaux avec leur voix.", nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
 const T = navigator.language.startsWith("fr") ? FR : EN, $ = (i) => document.getElementById(i);
 document.documentElement.lang = T === FR ? "fr" : "en";
 document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
 const COL = ["#ff7060", "#ff9848", "#ffc440", "#e0e050", "#a0e258", "#60de78", "#48daa8", "#48d2d6", "#54b8f6", "#6898ff", "#8c80ff", "#b078ff", "#d674f6", "#f474d2", "#ff74aa", "#ff8088"];
-let song = null, voice = null;         // voice: {name, pcm, bytes, secs, full, bpm, at}
+let song = null, voice = null, base = null;         // voice: {name, pcm, bytes, secs, full, bpm, at}
 const say = (t, k = "") => { $("say").textContent = t; $("say").className = k; };
 const prog = (v) => { $("pr").hidden = v === null; if (v !== null) $("pr").value = v; };
 const save = (name, data, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
@@ -91,7 +91,7 @@ function show() {
     nm.value = t.name; nm.maxLength = 8; nm.ariaLabel = `${T.name} ${i + 1}`; nm.oninput = () => (t.name = nm.value.toUpperCase().replace(/[^\x20-\x7e]/g, ""));
     FAMS.forEach(([f, a], q) => { const g = document.createElement("optgroup"); g.label = f; for (let k = a; k < (FAMS[q + 1] ? FAMS[q + 1][1] : INST.length); k++) g.append(new Option(INST[k], k, false, k === t.inst)); se.append(g); });
     se.ariaLabel = `${t.name}`; se.onchange = () => (t.inst = +se.value);
-    const si = document.createElement("label"), ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = !!t.sing; ck.onchange = () => { t.sing = ck.checked ? 100 : 0; }; si.append(ck, ` ${T.sings}`); si.hidden = !voice; si.className = "n";
+    const si = document.createElement("label"), ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = !!t.sing; ck.onchange = () => { t.sing = ck.checked ? 100 : 0; }; si.append(ck, ` ${T.sings}`); si.hidden = !voice && !song.said; si.className = "n";
     [sw, nm, se, document.createTextNode(`${t.ev.length} ${T.notes}`), si].forEach((x, k) => { const d = r.insertCell(); if (k === 3) d.className = "n"; d.append(x); });
     return r;
   }));
@@ -105,7 +105,7 @@ async function take(list) {
   for (const f of [...list].sort((a, b) => a.name.localeCompare(b.name))) if (/\.midi?$/i.test(f.name)) files.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
   if (!files.length) return;
   const good = files.filter((f) => { try { buildSong([f], "x"); return true; } catch { bad.push(f.name); return false; } });
-  if (good.length) { const n = good[0].name.replace(/\.midi?$/i, ""); song = buildSong(good, good.length > 1 ? n.replace(/\s*\(.*$/, "") : n); show(); }
+  if (good.length) { const n = good[0].name.replace(/\.midi?$/i, ""); base = null; song = buildSong(good, good.length > 1 ? n.replace(/\s*\(.*$/, "") : n); show(); }
   if (bad.length) say(`${bad.join(", ")}: ${T.unread}`, "bad");
 }
 $("drop").onclick = () => $("file").click();
@@ -147,6 +147,7 @@ async function analyse(bpm, map) {
   if (!voice.bytes) throw new Error(T.vnone);
   return voice.bytes;
 }
+const words = async () => (voice ? analyse(song.bpm, song.map) : song.said || null);       // (said: the voice it came with)
 async function takeVoice(f) {
   busy(true);
   try { await hear(f); } finally { busy(false); }
@@ -168,7 +169,7 @@ async function hear(f) {
 }
 $("vpick").onclick = () => $("vfile").click();
 $("vfile").onchange = (e) => { if (e.target.files[0]) takeVoice(e.target.files[0]); e.target.value = ""; };
-$("vdrop").onclick = () => { voice = null; $("vinfo").hidden = true; if (song) { song.trk.forEach((t) => (t.sing = 0)); show(); } };
+$("vdrop").onclick = () => { voice = null; $("vinfo").hidden = true; if (song) { song.said = null; song.trk.forEach((t) => (t.sing = 0)); show(); } };
 async function sendVoice(l, v) {
   if (!(await l.ask(6, v.length, [], 6000)).v) throw new Error(T.refused);
   const n = Math.ceil(v.length / 224);
@@ -203,7 +204,7 @@ const busy = (b = working) => { working = b; for (const i of ["go", "rfm", "look
 $("go").onclick = async () => {
   busy(true); say(T.sending); prog(0);
   try {
-    const v = voice && await analyse(song.bpm, song.map), p = packSong(song), l = await connect();
+    const v = await words(), p = packSong(song), l = await connect();
     say(T.sending);
     if (!(await l.ask(2, p.length, [+$("slot").value], 9000)).v) throw new Error(T.refused);
     const n = Math.ceil(p.length / 224);
@@ -217,19 +218,20 @@ $("go").onclick = async () => {
 const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 $("rfm").onclick = async () => { busy(true); try { await toRemote(); } finally { busy(false); } };
 async function toRemote() {
-  const img = new Uint8Array(0x100000).fill(255), now = new Date().toISOString();
+  // a plain picture of the memory: RemoteFM1 takes it for the version that runs (a .json only shows under its own version)
+  const img = base ? base.slice() : new Uint8Array(0x100000).fill(255);
   const at = 0x97000 + 0x10000 * +$("slot").value, p = packSong(song);
+  img.fill(255, at, at + 0x10000);
   img.set(p, at);
-  if (voice) {
-try { putVoice(img, +$("slot").value, p, await analyse(song.bpm, song.map)); } catch (e) { say(e.message, "bad"); return; }
-  }
-  save(`${fname(song)}-remotefm1.json`, JSON.stringify({ format: "remotefm1-saves", version: 1, exported: now, saves: [{ fw: "seize", engine: "rfm1", version: "0.2.3", name: song.name || "SEIZE", saved: now, bytes: b64(img) }] }), "application/json");
+  try { const v = await words(); if (v && !putVoice(img, +$("slot").value, p, v)) throw new Error(T.noroom); } catch (e) { say(e.message, "bad"); return; }
+  save(`${fname(song)}.fm1save`, img, "application/octet-stream");
   say(T.made, "good");
 }
 function list(songs) {
-  $("slots").replaceChildren(...songs.map(({ label, s }) => {
+  $("slots").replaceChildren(...songs.map(({ label, s, img, slot }) => {
     const d = document.createElement("div"), n = document.createElement("span"); d.className = "slot"; n.textContent = label + (s ? ` · ${count(s)} ${T.notes}` : ` · ${T.free}`); d.append(n);
     if (s) { const b = document.createElement("button"); b.textContent = T.dl; b.onclick = () => save(`${fname(s)}.mid`, writeMidi(s), "audio/midi"); d.append(b); }
+    if (img) { const b = document.createElement("button"); b.textContent = T.edit; b.onclick = () => { base = img.length === 0x100000 ? img : null; song = s; song.said = getVoice(img, slot); $("slot").value = slot; show(); say(T.editing, "good"); $("song").scrollIntoView(); }; d.append(b); }
     return d;
   }));
 }
@@ -254,8 +256,9 @@ $("look").onclick = async () => {
 $("opensave").onclick = () => $("savefile").click();
 $("savefile").onchange = async (e) => {
   try {
-    const j = JSON.parse(await e.target.files[0].text()), out = [];
-    for (const s of j.saves || []) { if (s.fw !== "seize") continue; const u = Uint8Array.from(atob(s.bytes), (c) => c.charCodeAt(0)); for (let i = 0; i < 4; i++) { try { const q = unpackSong(u.subarray(0x97000 + 0x10000 * i, 0xa7000 + 0x10000 * i)); out.push({ label: `${s.name} ${i + 1} ${q.name}`, s: q }); } catch { /* free */ } } }
+    const raw = new Uint8Array(await e.target.files[0].arrayBuffer()), out = [];
+    const sv = raw[0] === 0x7b ? (JSON.parse(new TextDecoder().decode(raw)).saves || []).filter((x) => x.fw === "seize").map((x) => [x.name, Uint8Array.from(atob(x.bytes), (c) => c.charCodeAt(0))]) : [["", raw]];
+    for (const [n, u] of sv) for (let i = 0; i < 4; i++) { try { const q = unpackSong(u.subarray(0x97000 + 0x10000 * i, 0xa7000 + 0x10000 * i)); out.push({ label: `${n} ${i + 1} ${q.name}`, s: q, img: u, slot: i }); } catch { /* free */ } }
     list(out); say(out.length ? "" : T.nothing, out.length ? "" : "bad");
   } catch { say(T.nothing, "bad"); }
   e.target.value = "";

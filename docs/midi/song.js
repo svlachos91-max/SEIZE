@@ -197,10 +197,31 @@ const to7 = (d) => { const o = []; for (let i = 0; i < d.length; i += 7) { let h
 function putVoice(img, slot, song, voice) {
   const base = 0x97000 + 0x10000 * slot, at = (song.length + 4095) & ~4095, v = voice.slice();
   v.set(song.subarray(song.length - 4), 4);
-  if (at + v.length <= 65536) img.set(v, base + at);
-  else for (let i = 0; i < v.length; i += 3840) img.set(v.subarray(i, i + 3840), 0xe5000 + i / 3840 * 4096);
+  if (at + v.length <= 65536) { img.set(v, base + at); return true; }
+  const b = [0, 1].find((b) => ![0, 1, 2, 3].some((i) => i !== slot && inBank(img, b, tagOf(img, i))));
+  if (b === undefined) return false;    // both keep another song's voice
+  for (let i = 0; i < v.length; i += 3840) img.set(v.subarray(i, i + 3840), bankAt(b) + i / 3840 * 4096);
+  return true;
+}
+const bankAt = (b) => 0xe5000 + b * 45056;
+const magicAt = (u, o) => String.fromCharCode(...u.subarray(o, o + 4)) === "SZV1";
+const inBank = (img, b, tag) => !!tag && magicAt(img, bankAt(b)) && tag.every((x, i) => img[bankAt(b) + 4 + i] === x);
+const slotOf = (img, i) => img.subarray(0x97000 + 0x10000 * i, 0xa7000 + 0x10000 * i);
+function tagOf(img, i) { try { const n = unpackSong(slotOf(img, i)).size; return slotOf(img, i).slice(n - 4, n); } catch { return null; } }
+// the voice that a song of the picture has, or null
+function getVoice(img, slot) {
+  const tag = tagOf(img, slot);
+  if (!tag) return null;
+  const u = slotOf(img, slot), at = (unpackSong(u).size + 4095) & ~4095, len = (o) => 784 + ((img[o + 14] | img[o + 15] << 8) * 9 + 3 & ~3);
+  if (at + 784 <= 65536 && magicAt(u, at) && tag.every((x, i) => u[at + 4 + i] === x)) return u.slice(at, at + len(0x97000 + 0x10000 * slot + at));
+  for (const b of [0, 1]) if (inBank(img, b, tag)) {
+    const v = new Uint8Array(len(bankAt(b)));
+    for (let i = 0; i < v.length; i += 3840) v.set(img.subarray(bankAt(b) + i / 3840 * 4096, bankAt(b) + i / 3840 * 4096 + Math.min(3840, v.length - i)), i);
+    return v;
+  }
+  return null;
 }
 const from7 = (d) => { const o = []; for (let i = 0; i < d.length; i += 8) for (let j = 1; j < 8 && i + j < d.length; j++) o.push(d[i + j] | (d[i] >> (j - 1) & 1) << 7); return Uint8Array.from(o); };
 const frame = (cmd, v, more = []) => [0xf0, 0x7d, 0x53, 0x5a, cmd, v & 127, v >> 7 & 127, v >> 14 & 127, ...more, 0xf7];
 
-export { PPQ, putVoice, SLOT_BYTES, MAX_EV, parseMidi, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame };
+export { PPQ, putVoice, getVoice, SLOT_BYTES, MAX_EV, parseMidi, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame };
