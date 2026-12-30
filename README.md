@@ -57,6 +57,14 @@ On the voice page (`FX` twice), `REC` records a voice and stops; hold it to eras
 
 The last line of the songs page (`SAVE` held) is the web page: `SEL` shows its address and a QR code.
 
+### Songs from the web page to the RemoteFM1 app
+
+1. Load SEIZE 0.2.5 in the app (Android, iPhone, iPad).
+2. On [the web page](https://svlachos91-max.github.io/SEIZE/midi/), tap **For the RemoteFM1 app**, download the `.rfm1state` file and open it with RemoteFM1.
+3. In the app, open **States** and tap **Load** next to the song: it opens by itself. SEIZE's memory before it is kept in **Safety copies**.
+
+The `.fm1save` files are for the RemoteFM1 site only (menu, SAVES, Import...).
+
 On the songs page, hold `REC` to erase a whole saved song, twice to be sure.
 
 On the sound page, hold `SEL` and turn K1 to go from family to family.
