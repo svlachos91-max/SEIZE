@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Quixotic7/RemoteFM1FW/main/docs/RemoteFM1Metadata.schema.json",
+  "schema": 1,
+  "card": {
+    "tag": "16-track MIDI sequencer",
+    "what": "A 16-track MIDI sequencer that shows the whole song on one screen: up to 12,000 notes, a synthesiser on every track, 79 sounds, 34 drum kits, a mixer, undo, MIDI in and out on 16 channels. Record a voice and the tracks you choose sing its words. Its editor turns MIDI files into songs and sends them to SEIZE.",
+    "category": "Groovebox",
+    "site": "https://github.com/svlachos91-max/SEIZE",
+    "editor": "https://svlachos91-max.github.io/SEIZE/midi/",
+    "port": "SEIZE FM-1",
+    "image": "docs/img/card.png"
+  }
+}

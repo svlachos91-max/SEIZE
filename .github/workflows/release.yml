@@ -100,6 +100,7 @@ jobs:
         pkg=seize
         [ -f "app/build/$pkg.fwsc" ]
         sh tests/run.sh
+        node tests/rfm1_page.mjs build/release-assets/*.rfm1
       packages: build/release-assets/*
 
   verify:

@@ -65,6 +65,8 @@ The last line of the songs page (`SAVE` held) is the web page: `SEL` shows its a
 
 The `.fm1save` files are for the RemoteFM1 site only (menu, SAVES, Import...).
 
+From SEIZE 0.2.6, the page can also send straight to SEIZE inside the app: **Firmware**, **Open its editor**, once RemoteFM1's catalogue lists SEIZE with its page (`RemoteFM1Metadata.json`).
+
 On the songs page, hold `REC` to erase a whole saved song, twice to be sure.
 
 On the sound page, hold `SEL` and turn K1 to go from family to family.
@@ -77,8 +79,8 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.2.5             # app/build/seize-0.2.5.fwsc
-./build.sh --rfm1 --release 0.2.5      # app/build/seize-0.2.5.rfm1 (needs Emscripten)
+./build.sh --release 0.2.6             # app/build/seize-0.2.6.fwsc
+./build.sh --rfm1 --release 0.2.6      # app/build/seize-0.2.6.rfm1 (needs Emscripten)
 ```
 
 ## Licence

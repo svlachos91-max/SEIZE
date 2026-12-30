@@ -1,8 +1,39 @@
 diff --git a/host/rfm1.c b/host/rfm1.c
-index c4ae0b3..d47a1b7 100644
+index c4ae0b3..b63db66 100644
 --- a/host/rfm1.c
 +++ b/host/rfm1.c
-@@ -486,3 +486,7 @@ RF_EXPORT("rfm1_flash_dirty") int32_t rfm1_flash_dirty(void) { return (int32_t)r
+@@ -301,7 +301,17 @@ static void web_said(const uint8_t *p, uint32_t n)
+         rf_out(0x05u | p[i] << 8);
+ }
+ /* SysEx in: gathered to F7, then the frame's body to the reader (announce.c) */
++#ifdef APP_SYSEX                        /* the app's own frames (its web page, opened by the host app): app_sysex, as over USB */
++static uint8_t rf_sx[644];
++static void rf_app_said(void)           /* what plat_sysex_send kept (plat_host.c), out as MIDI */
++{
++    if (hsx_n)
++        web_said(hsx_out, hsx_n);
++    hsx_n = 0;
++}
++#else
+ static uint8_t rf_sx[256];
++#endif
+ static uint32_t rf_sx_n;
+ static void rf_sysex_in(uint32_t pkt)
+ {
+@@ -320,6 +330,12 @@ static void rf_sysex_in(uint32_t pkt)
+                     sim_listen = 1;             /* (then again every 2 s, as a reader keeps saying it) */
+                 if (len >= 4u && body[0] == ANN_H0 && body[1] == ANN_H1 && body[2] == ANN_H2 && body[3] == ANN_BYE)
+                     sim_listen = 0;
++#ifdef APP_SYSEX
++                hsx_n = 0;
++                if (app_sysex(body, len))
++                    rf_app_said();
++                else
++#endif
+                 ann_frame(body, len, now_ms);
+             }
+             rf_sx_n = 0;
+@@ -486,3 +502,7 @@ RF_EXPORT("rfm1_flash_dirty") int32_t rfm1_flash_dirty(void) { return (int32_t)r
  RF_EXPORT("rfm1_flash_sync") int32_t rfm1_flash_sync(void) { return rf_flash_sync(); }
  RF_EXPORT("rfm1_stats") void rfm1_stats(uint32_t *shed, uint32_t *cpu) { rf_stats(shed, cpu); }
  RF_EXPORT("rfm1_ui_info") void rfm1_ui_info(char *buf, uint32_t n) { rf_ui_info(buf, n); }
