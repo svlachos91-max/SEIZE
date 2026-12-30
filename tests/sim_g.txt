@@ -1,0 +1,30 @@
+# The first start says where the web page is; SONGS shows its address, and comes back
+wait 300
+shot first.png
+wait 2500
+press SAVE
+wait 700
+release SAVE
+expect page 6
+turn K1 5 40
+wait 100
+shot songs.png
+tap SEL
+wait 200
+expect page 15
+shot web.png
+tap SEL
+wait 100
+expect page 6
+tap SEL
+wait 100
+expect page 15
+turn K2 1 40
+wait 100
+expect page 6
+tap SEL
+wait 100
+tap HOME
+wait 100
+expect page 0
+expect notes 7983

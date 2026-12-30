@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Turn MIDI files into a 16-track song for your FM-1, give it a voice, or try a finished one."><meta property="og:title" content="SEIZE for the FM-1: songs, MIDI files and voices"><meta property="og:image" content="https://svlachos91-max.github.io/SEIZE/img/screen-song.png">
 <title>SEIZE: songs and voices</title>
 <style>
 :root{--bg:#0e1016;--row:#181b24;--sel:#2c3242;--line:#333a4c;--soft:#9aa3b5;--text:#e6eaf2;--go:#60e280;--hot:#ffb040;--bad:#ff6a5e;color-scheme:dark}
@@ -21,6 +22,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;acc
 </style></head><body><main>
 <h1 data-t="title">MIDI files for SEIZE</h1>
 <p data-t="intro"></p>
+<p><span data-t="getit"></span> <a href="https://thefirmwarehub.com/">The Firmware Hub</a> · <a href="https://github.com/svlachos91-max/SEIZE/releases/latest">GitHub</a></p>
 <div id="drop" tabindex="0" role="button"><b data-t="drop"></b><span data-t="drop2"></span></div>
 <input id="file" type="file" accept=".mid,.midi,audio/midi" multiple hidden>
 <section id="song" hidden>
@@ -47,7 +49,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;acc
 import { INST, FAMS } from "./insts.js";
 import { VOICE_WASM } from "./voicewasm.js";
 import { putVoice, getVoice, SLOT_BYTES, MAX_EV, buildSong, packSong, unpackSong, writeMidi, count, to7, from7, frame } from "./song.js";
-const EN = { title: "Songs and voices for SEIZE", intro: "Turn MIDI files into a 16-track song for your FM-1, give it a voice, and bring songs back as MIDI files. Everything happens in this page: nothing is uploaded.",
+const EN = { title: "Songs and voices for SEIZE", getit: "No SEIZE on your FM-1 yet? It is free:", intro: "Turn MIDI files into a 16-track song for your FM-1, give it a voice, and bring songs back as MIDI files. Everything happens in this page: nothing is uploaded.",
   drop: "Drop MIDI files here, or click to choose", drop2: "One file with several tracks, or one file per instrument", name: "Name", tempo: "Tempo", send: "Send it to the FM-1", sendb: "Send over USB", edit: "Change it here", editing: "Opened. Choose a voice, tick who sings, then save or send.", rfm: "Save for RemoteFM1",
   rfmhelp: "Over USB: Chrome or Edge on a computer, the FM-1 running SEIZE. It replaces what is in the song you choose. Without an FM-1, load SEIZE in RemoteFM1, then menu, SAVES, Import..., and pick the save in the list. The song is on the SONGS page (hold SAVE), open it with SEL.",
   get: "Bring songs back", gethelp: "Only songs saved on the FM-1 (SAVE) can be fetched. A RemoteFM1 saves file works too.", look: "Read the FM-1", opensave: "Open a RemoteFM1 save", notes: "notes", free: "free", dl: "MIDI file",
@@ -55,7 +57,7 @@ const EN = { title: "Songs and voices for SEIZE", intro: "Turn MIDI files into a
   failed: "The FM-1 stopped answering. Try again.", refused: "The FM-1 could not write the song.", big: "Too many notes: at most about 12,000.", made: "File ready.", varies: "the tempo moves in this file: its average is used", merged: "tracks merged to fit 16", voice: "A voice", voicehelp: "Pick a recording of a voice alone (WAV, MP3, M4A). The FM-1's vocoder will say its words on the notes of the tracks that sing. Up to 170 seconds of voice: silences take no room.",
   vpick: "Choose a recording", vat: "It starts at (seconds)", vonly: "Send only the voice", vdrop: "Remove", listening: "Listening to it…", voiced: "s of voice", vfull: "cut: the voice is longer than 170 s", vbad: "This file could not be read as sound.", vnone: "No voice heard in this file.", sings: "sings", who: "Tick at least one track that sings, on the right of the list.", vsent: "Sent: the voice is in the song open on the FM-1.", vunsaved: "The voice is in the song; press SAVE on the FM-1 to keep it.",
   tries: "Songs to try", trieshelp: "Finished songs. They go to the song number chosen above, and take the place of what is there.", by: "by", ofvoice: "with its voice", nosong: "This song could not be fetched. Are you online?", noroom: "No room left for this voice: this save already holds two big songs with a voice.", nothing: "No SEIZE song in this file.", unread: "could not be read" };
-const FR = { title: "Morceaux et voix pour SEIZE", intro: "Transforme des fichiers MIDI en un morceau de 16 pistes pour ton FM-1, donne-lui une voix, et récupère tes morceaux en fichiers MIDI. Tout se passe dans cette page : rien n'est envoyé sur Internet.",
+const FR = { title: "Morceaux et voix pour SEIZE", getit: "Pas encore SEIZE sur ton FM-1 ? Il est gratuit :", intro: "Transforme des fichiers MIDI en un morceau de 16 pistes pour ton FM-1, donne-lui une voix, et récupère tes morceaux en fichiers MIDI. Tout se passe dans cette page : rien n'est envoyé sur Internet.",
   drop: "Dépose des fichiers MIDI ici, ou clique pour choisir", drop2: "Un fichier avec plusieurs pistes, ou un fichier par instrument", name: "Nom", tempo: "Tempo", send: "L'envoyer au FM-1", sendb: "Envoyer par USB", edit: "Modifier ici", editing: "Ouvert. Choisis une voix, coche les pistes qui chantent, puis enregistre ou envoie.", rfm: "Enregistrer pour RemoteFM1",
   rfmhelp: "Par USB : Chrome ou Edge sur un ordinateur, avec le FM-1 sous SEIZE. Le morceau remplace celui de l'emplacement choisi. Sans FM-1 : charge SEIZE dans RemoteFM1, puis menu, SAVES, Import..., et choisis la sauvegarde dans la liste. Le morceau est dans la page SONGS (SAVE gardé appuyé), ouvre-le avec SEL.",
   get: "Récupérer des morceaux", gethelp: "Seuls les morceaux enregistrés sur le FM-1 (SAVE) peuvent être lus. Un fichier de sauvegardes RemoteFM1 marche aussi.", look: "Lire le FM-1", opensave: "Ouvrir une sauvegarde RemoteFM1", notes: "notes", free: "libre", dl: "Fichier MIDI",

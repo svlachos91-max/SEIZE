@@ -217,18 +217,31 @@ static void d_fx(void)
     s[0] = 0; s_num(s, t->cho); line(TOP + 160, "CHORUS", s, C_TEXT);
 }
 
+#include "qr.inc"
+static void d_web(void)                 /* the web page's address, for a phone and for the eyes */
+{
+    int32_t x, y;
+    cv_rect(6, TOP + 2, 228, 164, C_WHITE);
+    for (y = 0; y < QR_N; y++)
+        for (x = 0; x < QR_N; x++)
+            if (QR[y] >> x & 1u) cv_rect(120 - QR_N * 3 + x * 6, TOP + 84 - QR_N * 3 + y * 6, 6, 6, 0);
+    cv_text(10, TOP + 169, &FONT_XS, "SVLACHOS91-MAX.GITHUB.IO/SEIZE", C_WHITE);
+    cv_text(10, TOP + 188, &FONT_XS, "MIDI FILES, A VOICE, MORE SONGS", C_WORD);
+    text_r(232, TOP + 188, &FONT_XS, "SEL: BACK", C_TEXT);
+}
+
 static void d_files(void)
 {
     uint32_t i;
-    for (i = 0u; i < NSLOT + 2u; i++) {
-        const int32_t y = TOP + 4 + (int32_t)i * 23;
+    for (i = 0u; i < NSLOT + 3u; i++) {
+        const int32_t y = TOP + 2 + (int32_t)i * 20;
         char t[17] = "", n[4] = "";
         const int there = i >= NSLOT || song_peek(plat_data(SLOT_AT(i)), t);
-        cv_rect(6, y, 228, 21, i == ui.item ? C_SEL : C_ROW);
-        if (i == ui.item) cv_rect(6, y, 4, 21, C_GO);
-        if (i < NSLOT) { s_num(n, (int32_t)i + 1); cv_text(18, y + 4, &FONT_XS, n, C_SOFT); }
-        cv_text(36, y + 4, &FONT_XS, i == NSLOT ? "DEMO: JUST TO BE" : i > NSLOT ? "NEW SONG" : there ? t[0] ? t : "SONG" : "FREE", there ? C_TEXT : C_SOFT);
-        if (i == set.slot + (set.slot == NSLOT ? is_new : 0u)) text_r(228, y + 4, &FONT_XS, dirty ? "OPEN, CHANGED" : "OPEN", dirty ? RGB(255, 196, 64) : C_GO);
+        cv_rect(6, y, 228, 19, i == ui.item ? C_SEL : C_ROW);
+        if (i == ui.item) cv_rect(6, y, 4, 19, C_GO);
+        if (i < NSLOT) { s_num(n, (int32_t)i + 1); cv_text(18, y + 3, &FONT_XS, n, C_SOFT); }
+        cv_text(36, y + 3, &FONT_XS, i > NSLOT + 1u ? "WEB PAGE: MIDI, VOICES, SONGS" : i == NSLOT ? "DEMO: JUST TO BE" : i > NSLOT ? "NEW SONG" : there ? t[0] ? t : "SONG" : "FREE", there ? C_TEXT : C_SOFT);
+        if (i == set.slot + (set.slot == NSLOT ? is_new : 0u)) text_r(228, y + 3, &FONT_XS, dirty ? "OPEN, CHANGED" : "OPEN", dirty ? RGB(255, 196, 64) : C_GO);
     }
     cv_text(12, TOP + 146, &FONT_XS, "SEL: OPEN IT", C_TEXT);
     text_r(228, TOP + 146, &FONT_XS, "SAVE: SAVE IN IT", C_TEXT);
@@ -262,6 +275,7 @@ static void d_top(uint32_t now)
 static void d_foot(uint32_t now)
 {
     int k;
+    if (ui.page == PG_WEB) return;      /* (its text goes down there) */
     cv_rect(0, FOOT - 1, 240, 35, RGB(20, 23, 31));
     for (k = 0; k < 4; k++) {
         const char *l;
@@ -282,7 +296,7 @@ static void d_foot(uint32_t now)
 static void draw(void)
 {
     static void (*const PAGE[NPG])(void) = {d_song, d_notes, d_sound, d_mix, d_tempo, d_fx, d_files,
-        d_waves, d_color, d_filter, d_shape, d_motion, d_drum, d_voice, d_veq};
+        d_waves, d_color, d_filter, d_shape, d_motion, d_drum, d_voice, d_veq, d_web};
     const uint32_t now = plat_ms();
     uint32_t k;
     int s;

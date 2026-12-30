@@ -11,5 +11,5 @@ $C app/synth.c app/song.c tests/inst.c -lm -o tests/out/inst && tests/out/inst
 node tests/midi_test.mjs
 python3 tests/gen.py
 ./build.sh --host > tests/out/build.log 2>&1 || { tail -20 tests/out/build.log; exit 1; }
-for t in tests/sim_a.txt tests/sim_b.txt tests/sim_c.txt tests/sim_d.txt tests/sim_e.txt tests/sim_f.txt tests/out/sysex.txt tests/out/monkey.txt; do echo "$t"; ./app/build/host/seize_host "$t" tests/out | grep -E "FAIL|host:"; ./app/build/host/seize_host "$t" tests/out > /dev/null; done
+for t in tests/sim_a.txt tests/sim_b.txt tests/sim_c.txt tests/sim_d.txt tests/sim_e.txt tests/sim_f.txt tests/sim_g.txt tests/out/sysex.txt tests/out/monkey.txt; do echo "$t"; ./app/build/host/seize_host "$t" tests/out | grep -E "FAIL|host:"; ./app/build/host/seize_host "$t" tests/out > /dev/null; done
 echo "=== ALL TESTS OK ==="

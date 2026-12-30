@@ -1,5 +1,5 @@
 {
-  "what": "A 16-track MIDI sequencer that shows the whole song on one screen: up to 12,000 notes, a synthesiser on every track, 79 sounds, 34 drum kits, a mixer, undo, MIDI in and out on 16 channels. Record a voice and the tracks you choose sing its words. A web page turns MIDI files into songs.",
+  "what": "A 16-track MIDI sequencer that shows the whole song on one screen: up to 12,000 notes, a synthesiser on every track, 79 sounds, 34 drum kits, a mixer, undo, MIDI in and out on 16 channels. Record a voice and the tracks you choose sing its words. Its web page (EDITOR) turns MIDI files into songs.",
   "displayname": "SEIZE",
   "author": "Stéphane Vlachos (M00NΔ@RK)",
   "kinds": [

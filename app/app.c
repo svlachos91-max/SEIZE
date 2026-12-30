@@ -9,10 +9,10 @@
 #include "demo_voice.inc"
 #include "gm.inc"
 
-enum { PG_SONG, PG_NOTES, PG_SOUND, PG_MIX, PG_TEMPO, PG_FX, PG_FILES, PG_WAVES, PG_COLOR, PG_FILTER, PG_SHAPE, PG_MOTION, PG_DRUM, PG_VOICE, PG_VEQ, NPG };
+enum { PG_SONG, PG_NOTES, PG_SOUND, PG_MIX, PG_TEMPO, PG_FX, PG_FILES, PG_WAVES, PG_COLOR, PG_FILTER, PG_SHAPE, PG_MOTION, PG_DRUM, PG_VOICE, PG_VEQ, PG_WEB, NPG };
 static const char *const PG_NAME[NPG] = {"SONG", "NOTES", "SOUND", "MIX", "TEMPO", "EFFECTS", "SONGS", "WAVES", "COLOUR", "FILTER", "SHAPE", "MOTION",
-    "DRUMS", "VOICE", "VOICE TONE"};
-static const uint8_t PG_BTN[NPG] = {B_HOME, B_EDIT, B_ENV, B_GLO, B_LFO, B_FX, B_SAVE, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_FX, B_FX};
+    "DRUMS", "VOICE", "VOICE TONE", "WEB PAGE"};
+static const uint8_t PG_BTN[NPG] = {B_HOME, B_EDIT, B_ENV, B_GLO, B_LFO, B_FX, B_SAVE, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_ENV, B_FX, B_FX, B_SAVE};
 #define NDT 6u
 static const char *const DT_NAME[NDT] = {"1/16", "1/8T", "1/8", "1/8.", "1/4", "1/4."};
 static const uint8_t DT_T[NDT] = {48, 64, 96, 144, 192, 255};   /* ticks (1/4. : 288, held under 255 by the line anyway) */
@@ -773,10 +773,11 @@ static void knob(int k, int32_t d)
         else if (k == 2) song.vlev = st8(song.vlev, d * 2, 0, 100);
         else song.vshift = st8(song.vshift, d, 0, 24);
         break;
+    case PG_WEB: ui.page = PG_FILES; return;
     case PG_VEQ: song.veq[k] = (int8_t)clamp(song.veq[k] + d, -12, 12); break;
     default:
         ui.asked = 0u;
-        if (k == 0) { ui.item = st8(ui.item, d > 0 ? 1 : -1, 0, NSLOT + 1); return; }
+        if (k == 0) { ui.item = st8(ui.item, d > 0 ? 1 : -1, 0, NSLOT + 2); return; }
         if (k == 1) set.in16 = d > 0 ? 1u : 0u;
         else if (k == 2) set.sync = st8(set.sync, d > 0 ? 1 : -1, 0, 2);
         else {                          /* MIDI out for the whole song at once */
@@ -799,7 +800,7 @@ static void knob_text(int k, const char **l, char *v, int32_t *pct)
         {"ROOM", "DELAY", "DELAY TIME", "CHORUS"}, {"SONG", "MIDI IN", "CLOCK", "ALL OUT"},
         {"WAVE 1", "WAVE 2", "WAVE 2 MIX", "WAVE 2 PITCH"}, {"UNISON", "FM", "NOISE", "DRIVE"}, {"CUTOFF", "RESONANCE", "ENVELOPE", "ENV TIME"},
         {"ATTACK", "DECAY", "SUSTAIN", "RELEASE"}, {"VIBRATO", "SPEED", "FILTER MOVE", "GLIDE"}, {"FROM KIT", "TUNE", "DECAY", "LEVEL"},
-        {"TRACK SINGS", "WORDS FROM", "LEVEL", "SIZE"}, {"LOW", "LOW MID", "HIGH MID", "HIGH"}};
+        {"TRACK SINGS", "WORDS FROM", "LEVEL", "SIZE"}, {"LOW", "LOW MID", "HIGH MID", "HIGH"}, {"", "", "", ""}};
     static const char *const VS[NVS] = {"TAKE", "LIVE", "ROBOT"};
     static const char *const Z[5] = {"ALL", "64", "32", "16", "8"};
     static const char *const SY[3] = {"OWN", "FOLLOW", "SEND"};
@@ -855,7 +856,7 @@ static void knob_text(int k, const char **l, char *v, int32_t *pct)
     case PG_VOICE * 4 + 1: s_cat(v, VS[song.vsrc < NVS ? song.vsrc : 0]); break;
     case PG_VOICE * 4 + 2: s_num(v, p = song.vlev); break;
     case PG_VOICE * 4 + 3: if (song.vshift > 12u) s_cat(v, "+"); s_num(v, song.vshift - 12); p = song.vshift * 100 / 24; break;
-    case PG_FILES * 4 + 0: s_cat(v, ui.item == NSLOT ? "DEMO" : ui.item > NSLOT ? "NEW" : ""); if (ui.item < NSLOT) s_num(v, ui.item + 1); break;
+    case PG_FILES * 4 + 0: s_cat(v, ui.item == NSLOT ? "DEMO" : ui.item > NSLOT + 1u ? "WEB" : ui.item > NSLOT ? "NEW" : ""); if (ui.item < NSLOT) s_num(v, ui.item + 1); break;
     case PG_FILES * 4 + 1: s_cat(v, set.in16 ? "16 CH" : "TRACK"); break;
     case PG_FILES * 4 + 2: s_cat(v, SY[set.sync]); break;
     default: { uint32_t i, n = 0u; for (i = 0u; i < NTRK; i++) n += song.trk[i].out != 0u; s_cat(v, n == NTRK ? "ON" : n ? "SOME" : "OFF"); break; }
@@ -939,6 +940,8 @@ static void save_tap(uint32_t now)
 static void sel_tap(uint32_t now)
 {
     if (ui.page == PG_NOTES) note_toggle();
+    else if (ui.page == PG_WEB) ui.page = PG_FILES;
+    else if (ui.page == PG_FILES && ui.item > NSLOT + 1u) page_set(PG_WEB);
     else if (ui.page == PG_FILES) {
         if (dirty && !sure(now, "UNSAVED CHANGES")) return;
         rec_stop();
@@ -1125,8 +1128,10 @@ static void input(void)
 /* --------------------------------------------------------- the contract --- */
 void app_init(void)
 {
+    int fresh = 0;
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot > NSLOT || set.in16 > 1u ||
         set.sync > 2u || set.oct < -4 || set.oct > 4) {
+        fresh = 1;                      /* (the first time) */
         set.magic = SET_MAGIC;
         for (set.slot = 0u; set.slot < NSLOT && !song_peek(plat_data(SLOT_AT(set.slot)), song.name); set.slot++) {}  /* (a save from the web page: its song) */
         set.in16 = set.sync = 0u;
@@ -1140,6 +1145,7 @@ void app_init(void)
     song_new(&song);
     words_init();
     synth_init(song.trk);
+    if (fresh && set.slot == NSLOT) app_say("MIDI FILES, VOICES:", "HOLD SAVE");
     if (!slot_open(set.slot)) { set.slot = NSLOT; (void)slot_open(NSLOT); }
     (void)plat_cpu2_set(1);
 }

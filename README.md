@@ -2,6 +2,8 @@
 
 A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on one screen. Inspired by [SLOOP](https://github.com/isod89/sloop-fm1) and [Felucca](https://github.com/hugelton/Felucca).
 
+**[Open the web page](https://svlachos91-max.github.io/SEIZE/)**: turn your MIDI files into songs, give them a voice, or try finished songs on your FM-1. **[Download SEIZE](https://github.com/svlachos91-max/SEIZE/releases/latest)**.
+
 ![The whole song](docs/img/screen-song.png) ![The notes](docs/img/screen-notes.png) ![The mixer](docs/img/screen-mix.png) ![The sounds](docs/img/screen-sound.png) ![The voice](docs/img/screen-voice.png) ![A filter](docs/img/screen-filter.png) ![A kit](docs/img/screen-drums.png)
 
 - **One song, 16 tracks,** up to 12,000 notes and 1,365 bars, not patterns to chain. A loop anywhere in it to record over or to work on a passage.
@@ -53,7 +55,9 @@ Tested on a real FM-1 and in RemoteFM1 (0.2.4). It is not an official firmware: 
 
 On the voice page (`FX` twice), `REC` records a voice and stops; hold it to erase (twice, to be sure). The FM-1 has no microphone: what you play to it from a computer over USB is what it hears (a microphone's sound sent to the FM-1 as the computer's output). In RemoteFM1, your browser's microphone. Then K1 chooses who sings: any track, and the sounds VOCODER and VOCODER CHOIR sing at once. A song keeps its voice when saved: behind its notes, or in one of two banks when it is a big one.
 
-On the songs page (`SAVE` held), hold `REC` to erase a whole saved song, twice to be sure.
+The last line of the songs page (`SAVE` held) is the web page: `SEL` shows its address and a QR code.
+
+On the songs page, hold `REC` to erase a whole saved song, twice to be sure.
 
 On the sound page, hold `SEL` and turn K1 to go from family to family.
 
@@ -65,8 +69,8 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.2.4             # app/build/seize-0.2.4.fwsc
-./build.sh --rfm1 --release 0.2.4      # app/build/seize-0.2.4.rfm1 (needs Emscripten)
+./build.sh --release 0.2.5             # app/build/seize-0.2.5.fwsc
+./build.sh --rfm1 --release 0.2.5      # app/build/seize-0.2.5.rfm1 (needs Emscripten)
 ```
 
 ## Licence
