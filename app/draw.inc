@@ -228,11 +228,11 @@ static void d_files(void)
         if (i == ui.item) cv_rect(6, y, 4, 21, C_GO);
         if (i < NSLOT) { s_num(n, (int32_t)i + 1); cv_text(18, y + 4, &FONT_XS, n, C_SOFT); }
         cv_text(36, y + 4, &FONT_XS, i == NSLOT ? "DEMO: JUST TO BE" : i > NSLOT ? "NEW SONG" : there ? t[0] ? t : "SONG" : "FREE", there ? C_TEXT : C_SOFT);
-        if (i == set.slot) text_r(228, y + 4, &FONT_XS, dirty ? "OPEN, CHANGED" : "OPEN", dirty ? RGB(255, 196, 64) : C_GO);
+        if (i == set.slot + (set.slot == NSLOT ? is_new : 0u)) text_r(228, y + 4, &FONT_XS, dirty ? "OPEN, CHANGED" : "OPEN", dirty ? RGB(255, 196, 64) : C_GO);
     }
     cv_text(12, TOP + 146, &FONT_XS, "SEL: OPEN IT", C_TEXT);
     text_r(228, TOP + 146, &FONT_XS, "SAVE: SAVE IN IT", C_TEXT);
-    cv_text(12, TOP + 166, &FONT_T, "MIDI FILES: FROM THE WEB PAGE, OVER USB", C_SOFT);
+    cv_text(12, TOP + 163, &FONT_XS, "HOLD REC: ERASE IT", C_TEXT);
 }
 
 static void d_top(uint32_t now)

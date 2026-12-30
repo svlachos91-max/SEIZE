@@ -393,6 +393,7 @@ static int song_save(uint32_t slot)
     if (!voice) { dirty = 1u; app_say("NO ROOM FOR", "THE VOICE"); return 0; }
     return 1;
 }
+static uint8_t is_new;                  /* the open song is NEW SONG, not the demo */
 static int slot_open(uint32_t i)        /* 0..3, NSLOT the demo, NSLOT + 1 a new song */
 {
     char t[17];
@@ -406,6 +407,7 @@ static int slot_open(uint32_t i)        /* 0..3, NSLOT the demo, NSLOT + 1 a new
         return 1;
     }
     words_off();
+    is_new = i > NSLOT;
     if (i > NSLOT) return song_from(0, 0u);
     if (!song_from(DEMO, sizeof DEMO)) return 0;
     for (uint32_t k = 0u; k < sizeof DEMO_VOICE; k++) ((uint8_t *)&vce)[k] = DEMO_VOICE[k];
@@ -883,11 +885,39 @@ static void page_btn(uint32_t p)        /* the same button again goes on inside:
 
 static int sure(uint32_t now, const char *a)    /* the second press within 3 s */
 {
-    if (ui.asked && now - ui.asked_ms < 3000u) { ui.asked = 0u; return 1; }
+    if (ui.asked == 1u && now - ui.asked_ms < 3000u) { ui.asked = 0u; return 1; }
     ui.asked = 1u;
     ui.asked_ms = now;
     app_say(a, "PRESS AGAIN");
     return 0;
+}
+
+/* SONGS, REC held: the whole song that is chosen goes, its voice too. Held twice, to be sure. */
+static void song_erase(uint32_t now)
+{
+    char t[17], q[17] = "ERASE SONG ";
+    uint32_t i;
+    int bad = 0;
+    if (ui.item >= NSLOT) { app_say("PICK A SONG 1-4", "TO ERASE"); return; }
+    if (!song_peek(plat_data(SLOT_AT(ui.item)), t)) { app_say("NOTHING HERE", "IT IS FREE"); return; }
+    if (ui.asked != 2u || now - ui.asked_ms > 6000u) {
+        s_num(q, ui.item + 1);
+        s_cat(q, "?");
+        ui.asked = 2u;
+        ui.asked_ms = now;
+        app_say(q, "HOLD REC AGAIN");
+        return;
+    }
+    ui.asked = 0u;
+    rec_stop();
+    stop();
+    for (i = 0u; i < SLOT_BYTES; i += 4096u) if (plat_data_erase(SLOT_AT(ui.item) + i)) bad = 1;
+    if (ui.item == set.slot) {          /* it was open: an empty one instead */
+        (void)slot_open(NSLOT + 1u);
+        set.slot = NSLOT;
+        (void)plat_store_save(OBJ_SETTINGS, &set, sizeof set);
+    }
+    app_say(bad ? "ERASE" : "SONG ERASED", bad ? "FAILED" : t);
 }
 
 static void save_tap(uint32_t now)
@@ -976,7 +1006,10 @@ static void input(void)
     if (down >> B_REC & 1u) ui.rec_t = now ? now : 1u;
     if (ui.rec_t) {
         const int vp = ui.page == PG_VOICE || ui.page == PG_VEQ;
-        if (vp && now - ui.rec_t > 1000u) {
+        if (ui.page == PG_FILES) {
+            if (now - ui.rec_t > 1000u) { ui.rec_t = 0u; song_erase(now); }
+            else if (!(btn >> B_REC & 1u)) { ui.rec_t = 0u; if (recording) { rec_stop(); app_say("RECORDING", "OFF"); } else app_say("HOLD REC", "TO ERASE A SONG"); }
+        } else if (vp && now - ui.rec_t > 1000u) {
             ui.rec_t = 0u;
             words_done();
             if (!vce.nfr) app_say("NOTHING", "RECORDED");
@@ -1095,7 +1128,7 @@ void app_init(void)
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot > NSLOT || set.in16 > 1u ||
         set.sync > 2u || set.oct < -4 || set.oct > 4) {
         set.magic = SET_MAGIC;
-        set.slot = NSLOT;
+        for (set.slot = 0u; set.slot < NSLOT && !song_peek(plat_data(SLOT_AT(set.slot)), song.name); set.slot++) {}  /* (a save from the web page: its song) */
         set.in16 = set.sync = 0u;
         set.oct = 0;
     }

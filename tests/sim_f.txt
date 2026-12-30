@@ -1,0 +1,59 @@
+# A save from the web page, in a memory without settings: its song opens by itself. Then songs are erased.
+flash_load tests/out/image.bin
+reboot
+wait 900
+expect slot 0
+expect tracks 3
+press SAVE
+wait 700
+release SAVE
+turn K1 1 30
+wait 60
+# asked first; a tap does nothing; another song chosen: asked again
+press REC
+wait 1200
+release REC
+wait 100
+tap REC
+wait 100
+expect recording 0
+turn K1 -1 30
+turn K1 1 30
+press REC
+wait 1200
+release REC
+wait 100
+shot erase.png
+tap SEL
+wait 500
+expect slot 1
+expect notes 8002
+press SAVE
+wait 700
+release SAVE
+press REC
+wait 1200
+release REC
+wait 200
+press REC
+wait 1200
+release REC
+wait 1500
+# it was the open one: an empty song now, the other one is still there
+expect notes 0
+expect voice 0
+expect slot 4
+shot erased.png
+tap SEL
+wait 200
+expect notes 0
+press SAVE
+wait 700
+release SAVE
+turn K1 -5 30
+wait 60
+tap SEL
+wait 500
+expect slot 0
+expect tracks 3
+expect voice >3000

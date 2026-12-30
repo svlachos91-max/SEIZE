@@ -15,7 +15,7 @@ A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on o
 - **Undo**, a non-destructive pull to the grid, four songs kept on the FM-1.
 - **The demo** is *Just to be* by Stéphane Vlachos (M00NΔ@RK): 7,983 notes on 16 tracks, and its words.
 
-Tested on a real FM-1 and in RemoteFM1 (0.2.3). It is not an official firmware: install it at your own risk.
+Tested on a real FM-1 and in RemoteFM1 (0.2.4). It is not an official firmware: install it at your own risk.
 
 ## The controls
 
@@ -53,6 +53,8 @@ Tested on a real FM-1 and in RemoteFM1 (0.2.3). It is not an official firmware: 
 
 On the voice page (`FX` twice), `REC` records a voice and stops; hold it to erase (twice, to be sure). The FM-1 has no microphone: what you play to it from a computer over USB is what it hears (a microphone's sound sent to the FM-1 as the computer's output). In RemoteFM1, your browser's microphone. Then K1 chooses who sings: any track, and the sounds VOCODER and VOCODER CHOIR sing at once. A song keeps its voice when saved: behind its notes, or in one of two banks when it is a big one.
 
+On the songs page (`SAVE` held), hold `REC` to erase a whole saved song, twice to be sure.
+
 On the sound page, hold `SEL` and turn K1 to go from family to family.
 
 ## Build
@@ -63,8 +65,8 @@ Linux x86-64 or WSL2, with Python 3 (Pillow), Node and gcc:
 git clone --recursive https://github.com/svlachos91-max/SEIZE.git && cd SEIZE
 ./base/tools/setup_toolchain.sh --only jieli,ac79-sdk
 ./tests/run.sh                         # tests, in the simulator
-./build.sh --release 0.2.3             # app/build/seize-0.2.3.fwsc
-./build.sh --rfm1 --release 0.2.3      # app/build/seize-0.2.3.rfm1 (needs Emscripten)
+./build.sh --release 0.2.4             # app/build/seize-0.2.4.fwsc
+./build.sh --rfm1 --release 0.2.4      # app/build/seize-0.2.4.rfm1 (needs Emscripten)
 ```
 
 ## Licence
