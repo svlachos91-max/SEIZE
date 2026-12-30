@@ -2,7 +2,7 @@
 
 A 16-track MIDI sequencer for the **M-VAVE FM-1** that shows the whole song on one screen. Inspired by [SLOOP](https://github.com/isod89/sloop-fm1) and [Felucca](https://github.com/hugelton/Felucca).
 
-**[Open the web page](https://svlachos91-max.github.io/SEIZE/)**: turn your MIDI files into songs, give them a voice, or try finished songs on your FM-1. **[Download SEIZE](https://github.com/svlachos91-max/SEIZE/releases/latest)**.
+**[Open the web page](https://svlachos91-max.github.io/SEIZE/)**: turn your MIDI files into songs, give them a voice, or try finished songs on your FM-1 (in English or French). **[Download SEIZE](https://github.com/svlachos91-max/SEIZE/releases/latest)**.
 
 ![The whole song](docs/img/screen-song.png) ![The notes](docs/img/screen-notes.png) ![The mixer](docs/img/screen-mix.png) ![The sounds](docs/img/screen-sound.png) ![The voice](docs/img/screen-voice.png) ![A filter](docs/img/screen-filter.png) ![A kit](docs/img/screen-drums.png)
 

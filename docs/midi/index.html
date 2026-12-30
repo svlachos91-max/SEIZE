@@ -19,7 +19,9 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
 input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;accent-color:var(--go)}
 .slot{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--row);border-radius:7px;margin-bottom:6px}.slot span{flex:1}[hidden]{display:none!important}
 @media(max-width:520px){td:nth-child(4){display:none}td input:not([type=checkbox]){width:6em}main{padding:20px 14px 50px}}
+#lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}#lang button{padding:6px 12px}#lang button[aria-pressed=true]{outline:2px solid var(--go)}
 </style></head><body><main>
+<div id="lang" role="group" aria-label="Language / Langue"><button id="en" lang="en">English</button><button id="fr" lang="fr">Français</button></div>
 <h1 data-t="title">MIDI files for SEIZE</h1>
 <p data-t="intro"></p>
 <p><span data-t="getit"></span> <a href="https://thefirmwarehub.com/">The Firmware Hub</a> · <a href="https://github.com/svlachos91-max/SEIZE/releases/latest">GitHub</a></p>
@@ -65,9 +67,23 @@ const FR = { title: "Morceaux et voix pour SEIZE", getit: "Pas encore SEIZE sur 
   failed: "Le FM-1 ne répond plus. Réessaie.", refused: "Le FM-1 n'a pas pu écrire le morceau.", big: "Trop de notes : 12 000 environ au maximum.", made: "Fichier prêt.", varies: "le tempo bouge dans ce fichier : j'utilise sa moyenne", merged: "pistes réunies pour tenir en 16", voice: "Une voix", voicehelp: "Choisis l'enregistrement d'une voix seule (WAV, MP3, M4A). Le vocoder du FM-1 dira ses paroles sur les notes des pistes qui chantent. Jusqu'à 170 secondes de voix : les silences ne prennent pas de place.",
   vpick: "Choisir un enregistrement", vat: "Il commence à (secondes)", vonly: "Envoyer seulement la voix", vdrop: "Retirer", listening: "Écoute en cours…", voiced: "s de voix", vfull: "coupé : la voix dépasse 170 s", vbad: "Impossible de lire ce fichier comme un son.", vnone: "Aucune voix entendue dans ce fichier.", sings: "chante", who: "Coche au moins une piste qui chante, à droite de la liste.", vsent: "Envoyé : la voix est dans le morceau ouvert sur le FM-1.", vunsaved: "La voix est dans le morceau ; appuie sur SAVE sur le FM-1 pour la garder.",
   tries: "Morceaux à essayer", trieshelp: "Des morceaux tout prêts. Ils vont dans l'emplacement choisi plus haut, et remplacent ce qui s'y trouve.", by: "par", ofvoice: "avec sa voix", nosong: "Impossible de récupérer ce morceau. Es-tu connecté à Internet ?", noroom: "Plus de place pour cette voix : cette sauvegarde contient déjà deux gros morceaux avec leur voix.", nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
-const T = navigator.language.startsWith("fr") ? FR : EN, $ = (i) => document.getElementById(i);
+const kept = () => { try { return localStorage.getItem("lang"); } catch { return null; } };
+const asked = new URLSearchParams(location.search).get("lang") || kept() || navigator.language;
+let T = asked.startsWith("fr") ? FR : EN;
+const $ = (i) => document.getElementById(i);
 document.documentElement.lang = T === FR ? "fr" : "en";
-document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
+function wording() {
+  document.documentElement.lang = T === FR ? "fr" : "en"; document.title = T.title;
+  document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
+  $("en").setAttribute("aria-pressed", T === EN); $("fr").setAttribute("aria-pressed", T === FR);
+}
+wording();
+for (const [i, l] of [["en", EN], ["fr", FR]]) $(i).onclick = () => {
+  if (working) return;
+  T = l; try { localStorage.setItem("lang", i); } catch { /* this time only */ }
+  wording(); tries(); $("slots").replaceChildren(); $("vlen").textContent = "";
+  if (song) show(); else say("");
+};
 const COL = ["#ff7060", "#ff9848", "#ffc440", "#e0e050", "#a0e258", "#60de78", "#48daa8", "#48d2d6", "#54b8f6", "#6898ff", "#8c80ff", "#b078ff", "#d674f6", "#f474d2", "#ff74aa", "#ff8088"];
 let song = null, voice = null, base = null;         // voice: {name, pcm, bytes, secs, full, bpm, at}
 const say = (t, k = "") => { $("say").textContent = t; $("say").className = k; };
@@ -235,12 +251,13 @@ async function tryOne([, , f, says], then) {
   busy(false);
   $(then).click();
 }
-$("tries").replaceChildren(...TRIES.map((x) => {
+const tries = () => $("tries").replaceChildren(...TRIES.map((x) => {
   const d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("b"); d.className = "slot";
   b.textContent = x[0]; n.append(b, ` ${T.by} ${x[1]}${x[3] ? `, ${T.ofvoice}` : ""}`); d.append(n);
   for (const k of ["go", "rfm"]) { const q = document.createElement("button"); q.textContent = $(k).textContent; q.onclick = () => { if (!working) tryOne(x, k); }; d.append(q); }
   return d;
-}));
+}));tries();
+
 async function toRemote() {
   // a plain picture of the memory: RemoteFM1 takes it for the version that runs (a .json only shows under its own version)
   const img = base ? base.slice() : new Uint8Array(0x100000).fill(255);
