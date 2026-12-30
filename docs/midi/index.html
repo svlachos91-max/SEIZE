@@ -247,7 +247,7 @@ $("go").onclick = async () => {
 const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 $("rfm").onclick = async () => { busy(true); try { await toRemote(); } finally { busy(false); } };
 // finished songs, beside the page (a page opened from a file takes them from the site)
-const TRIES = [["Khered Pen", "Stéphane Vlachos (M00NΔ@RK)", "khered-pen", false], ["Just to be", "Stéphane Vlachos (M00NΔ@RK)", "just-to-be", true], ["Ellu Mallu (Instrumental)", "Stéphane Vlachos (M00NΔ@RK)", "ellu-mallu", false]];
+const TRIES = [["Khered Pen", "Stéphane Vlachos (M00NΔ@RK)", "khered-pen", false], ["Just to be", "Stéphane Vlachos (M00NΔ@RK)", "just-to-be", true], ["Ellu Mallu (Instrumental)", "Stéphane Vlachos (M00NΔ@RK)", "ellu-mallu", false], ["Following You Home", "Stéphane Vlachos (M00NΔ@RK)", "following-you-home", true]];
 const from = (f) => new URL(`songs/${f}`, location.protocol === "file:" ? "https://svlachos91-max.github.io/SEIZE/midi/" : location.href);
 async function tryOne([, , f, says], then) {
   busy(true);

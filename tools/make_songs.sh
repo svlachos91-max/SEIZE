@@ -27,3 +27,22 @@ python3 tools/midi2song.py docs/midi/songs/ellu-mallu.song "ELLU MALLU" \
  "$D/percussion.mid|PERC|WORLD KIT|64|56|28|0|0|50" \
  "$D/drums.mid|DRUMS|WORLD KIT|50|46|28|0|0|48" \
  "$D/fx.mid|FX|WORLD KIT|60|50|50|20|0|50"
+D=assets/following-you-home
+python3 tools/midi2song.py docs/midi/songs/following-you-home.song "FOLLOW YOU HOME" \
+ "$D/drums.mid|DRUMS|SYNTHWV KIT|78|50|16|0|0|50" \
+ "$D/bass.mid|BASS|SYNTH BASS|82|50|4|0|0|56" \
+ "$D/vocals-sung.mid|VOCALS|VOCODER|95|50|30|18|0|52|100" \
+ "$D/backing-vocals.mid|BACKING|CHOIR AH|66|50|44|10|50|60|45" \
+ "$D/synth.mid@28|PLUCK|SYNTH PLUCK|64|62|28|22|0|58" \
+ "$D/synth.mid@50|SYN STR|70S STRINGS|60|40|40|0|30|60" \
+ "$D/keyboard.mid@28|KEYS|FM PIANO|74|36|28|14|20|56" \
+ "$D/keyboard.mid@50|PAD|WARM PAD|72|58|40|0|30|60" \
+ "$D/keyboard.mid@1|PIANO|GRAND PIANO|80|44|30|0|0|56" \
+ "$D/strings.mid|STRINGS|STRING SECTION|66|42|42|0|30|60" \
+ "$D/guitar.mid@30|DRIVE GT|DRIVE GTR|72|28|24|14|0|56" \
+ "$D/guitar.mid@26|CLEAN GT|CLEAN GTR|84|30|30|16|20|56" \
+ "$D/guitar.mid@40|VIOLIN|VIOLIN SOLO|74|66|42|10|0|56" \
+ "$D/brass.mid|BRASS|SYNTH BRASS|74|50|40|0|20|56" \
+ "$D/fx.mid@81|LEAD FX|SOFT LEAD|76|60|44|30|0|56" \
+ "$D/fx.mid@k|HITS|SYNTHWV KIT|76|50|40|0|0|50"
+cp "$D/vocals.vce" docs/midi/songs/following-you-home.voice
