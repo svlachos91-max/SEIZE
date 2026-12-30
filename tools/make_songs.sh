@@ -82,3 +82,19 @@ python3 tools/midi2song.py docs/midi/songs/bonne-route.song "BONNE ROUTE" \
  "$D/synth.mid@81|LEAD|SOFT LEAD|46|60|38|28|0|50" \
  "$D/woodwinds.mid|FLUTE|FLUTE|56|54|42|18|0|52"
 cp "$D/vocals.vce" docs/midi/songs/bonne-route.voice
+D=assets/mountain-king
+python3 $D/arrange.py >/dev/null
+python3 tools/midi2song.py docs/midi/songs/mountain-king.song "MOUNTAIN KING" \
+ "$D/drums.mid|DRUMS|SYNTHWV KIT|62|50|18|0|0|50" \
+ "$D/bass.mid|BASS|SYNTH BASS|80|50|6|0|0|56" \
+ "$D/pluck.mid|CELLOS|SYNTH PLUCK|100|44|30|14|0|56" \
+ "$D/reed.mid|BASSOON|REED|92|56|32|10|0|52" \
+ "$D/marimba.mid|MARIMBA|MARIMBA|80|62|28|10|0|54" \
+ "$D/strings.mid|STRINGS|STRING STAB|92|40|36|0|10|58" \
+ "$D/arp.mid|ARP|TRANCE PLUCK|74|66|30|20|0|56" \
+ "$D/lead.mid|LEAD|SYNTH LEAD|100|50|30|16|0|58" \
+ "$D/saw.mid|SUPERSAW|SUPERSAW|96|36|34|8|0|58" \
+ "$D/horn.mid|HORNS|SYNTH BRASS|70|60|38|0|10|54" \
+ "$D/brass.mid|BRASS|BRASS|56|42|36|0|0|56" \
+ "$D/choir.mid|TROLLS|CHOIR AH|44|50|46|0|30|58" \
+ "$D/rise.mid|RISE|NOISE RISE|40|50|40|0|0|56"
