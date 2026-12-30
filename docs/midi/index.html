@@ -36,6 +36,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;acc
 <div class="bar"><select id="slot"><option value="0">Song 1</option><option value="1">Song 2</option><option value="2">Song 3</option><option value="3">Song 4</option></select><button id="go" class="main" disabled data-t="sendb"></button><button id="rfm" disabled data-t="rfm"></button></div>
 <p data-t="rfmhelp"></p>
 <progress id="pr" max="1" value="0" hidden></progress><div id="say" role="status"></div>
+<h2 data-t="tries"></h2>
+<p data-t="trieshelp"></p>
+<div id="tries"></div>
 <h2 data-t="get"></h2>
 <p data-t="gethelp"></p>
 <div class="bar"><button id="look" data-t="look"></button><button id="opensave" data-t="opensave"></button><input id="savefile" type="file" accept=".json,.bin,.fm1save" hidden></div><div id="slots"></div>
@@ -51,7 +54,7 @@ const EN = { title: "Songs and voices for SEIZE", intro: "Turn MIDI files into a
   nomidi: "This browser cannot talk to the FM-1. Use Chrome or Edge on a computer.", nofm: "No FM-1 running SEIZE answered. Check the cable, close other MIDI apps, then try again.", sent: "Sent: the FM-1 has opened the song.", sending: "Sending…", reading: "Reading…",
   failed: "The FM-1 stopped answering. Try again.", refused: "The FM-1 could not write the song.", big: "Too many notes: at most about 12,000.", made: "File ready.", varies: "the tempo moves in this file: its average is used", merged: "tracks merged to fit 16", voice: "A voice", voicehelp: "Pick a recording of a voice alone (WAV, MP3, M4A). The FM-1's vocoder will say its words on the notes of the tracks that sing. Up to 170 seconds of voice: silences take no room.",
   vpick: "Choose a recording", vat: "It starts at (seconds)", vonly: "Send only the voice", vdrop: "Remove", listening: "Listening to it…", voiced: "s of voice", vfull: "cut: the voice is longer than 170 s", vbad: "This file could not be read as sound.", vnone: "No voice heard in this file.", sings: "sings", who: "Tick at least one track that sings, on the right of the list.", vsent: "Sent: the voice is in the song open on the FM-1.", vunsaved: "The voice is in the song; press SAVE on the FM-1 to keep it.",
-  noroom: "No room left for this voice: this save already holds two big songs with a voice.", nothing: "No SEIZE song in this file.", unread: "could not be read" };
+  tries: "Songs to try", trieshelp: "Finished songs. They go to the song number chosen above, and take the place of what is there.", by: "by", ofvoice: "with its voice", nosong: "This song could not be fetched. Are you online?", noroom: "No room left for this voice: this save already holds two big songs with a voice.", nothing: "No SEIZE song in this file.", unread: "could not be read" };
 const FR = { title: "Morceaux et voix pour SEIZE", intro: "Transforme des fichiers MIDI en un morceau de 16 pistes pour ton FM-1, donne-lui une voix, et récupère tes morceaux en fichiers MIDI. Tout se passe dans cette page : rien n'est envoyé sur Internet.",
   drop: "Dépose des fichiers MIDI ici, ou clique pour choisir", drop2: "Un fichier avec plusieurs pistes, ou un fichier par instrument", name: "Nom", tempo: "Tempo", send: "L'envoyer au FM-1", sendb: "Envoyer par USB", edit: "Modifier ici", editing: "Ouvert. Choisis une voix, coche les pistes qui chantent, puis enregistre ou envoie.", rfm: "Enregistrer pour RemoteFM1",
   rfmhelp: "Par USB : Chrome ou Edge sur un ordinateur, avec le FM-1 sous SEIZE. Le morceau remplace celui de l'emplacement choisi. Sans FM-1 : charge SEIZE dans RemoteFM1, puis menu, SAVES, Import..., et choisis la sauvegarde dans la liste. Le morceau est dans la page SONGS (SAVE gardé appuyé), ouvre-le avec SEL.",
@@ -59,7 +62,7 @@ const FR = { title: "Morceaux et voix pour SEIZE", intro: "Transforme des fichie
   nomidi: "Ce navigateur ne peut pas parler au FM-1. Utilise Chrome ou Edge sur un ordinateur.", nofm: "Aucun FM-1 avec SEIZE n'a répondu. Vérifie le câble, ferme les autres applis MIDI, puis réessaie.", sent: "Envoyé : le FM-1 a ouvert le morceau.", sending: "Envoi…", reading: "Lecture…",
   failed: "Le FM-1 ne répond plus. Réessaie.", refused: "Le FM-1 n'a pas pu écrire le morceau.", big: "Trop de notes : 12 000 environ au maximum.", made: "Fichier prêt.", varies: "le tempo bouge dans ce fichier : j'utilise sa moyenne", merged: "pistes réunies pour tenir en 16", voice: "Une voix", voicehelp: "Choisis l'enregistrement d'une voix seule (WAV, MP3, M4A). Le vocoder du FM-1 dira ses paroles sur les notes des pistes qui chantent. Jusqu'à 170 secondes de voix : les silences ne prennent pas de place.",
   vpick: "Choisir un enregistrement", vat: "Il commence à (secondes)", vonly: "Envoyer seulement la voix", vdrop: "Retirer", listening: "Écoute en cours…", voiced: "s de voix", vfull: "coupé : la voix dépasse 170 s", vbad: "Impossible de lire ce fichier comme un son.", vnone: "Aucune voix entendue dans ce fichier.", sings: "chante", who: "Coche au moins une piste qui chante, à droite de la liste.", vsent: "Envoyé : la voix est dans le morceau ouvert sur le FM-1.", vunsaved: "La voix est dans le morceau ; appuie sur SAVE sur le FM-1 pour la garder.",
-  noroom: "Plus de place pour cette voix : cette sauvegarde contient déjà deux gros morceaux avec leur voix.", nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
+  tries: "Morceaux à essayer", trieshelp: "Des morceaux tout prêts. Ils vont dans l'emplacement choisi plus haut, et remplacent ce qui s'y trouve.", by: "par", ofvoice: "avec sa voix", nosong: "Impossible de récupérer ce morceau. Es-tu connecté à Internet ?", noroom: "Plus de place pour cette voix : cette sauvegarde contient déjà deux gros morceaux avec leur voix.", nothing: "Aucun morceau SEIZE dans ce fichier.", unread: "illisible" };
 const T = navigator.language.startsWith("fr") ? FR : EN, $ = (i) => document.getElementById(i);
 document.documentElement.lang = T === FR ? "fr" : "en";
 document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = T[e.dataset.t]));
@@ -217,6 +220,25 @@ $("go").onclick = async () => {
 };
 const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 $("rfm").onclick = async () => { busy(true); try { await toRemote(); } finally { busy(false); } };
+// finished songs, beside the page (a page opened from a file takes them from the site)
+const TRIES = [["Khered Pen", "Stéphane Vlachos (M00NΔ@RK)", "khered-pen", false], ["Just to be", "Stéphane Vlachos (M00NΔ@RK)", "just-to-be", true]];
+const from = (f) => new URL(`songs/${f}`, location.protocol === "file:" ? "https://svlachos91-max.github.io/SEIZE/midi/" : location.href);
+async function tryOne([, , f, says], then) {
+  busy(true);
+  try {
+    const get = async (n) => { const r = await fetch(from(n)); if (!r.ok) throw 0; return new Uint8Array(await r.arrayBuffer()); };
+    const s = unpackSong(await get(`${f}.song`)), v = says ? await get(`${f}.voice`) : null;
+    base = null; voice = null; $("vinfo").hidden = true; song = s; song.said = v; show();
+  } catch { say(T.nosong, "bad"); busy(false); return; }
+  busy(false);
+  $(then).click();
+}
+$("tries").replaceChildren(...TRIES.map((x) => {
+  const d = document.createElement("div"), n = document.createElement("span"), b = document.createElement("b"); d.className = "slot";
+  b.textContent = x[0]; n.append(b, ` ${T.by} ${x[1]}${x[3] ? `, ${T.ofvoice}` : ""}`); d.append(n);
+  for (const k of ["go", "rfm"]) { const q = document.createElement("button"); q.textContent = $(k).textContent; q.onclick = () => { if (!working) tryOne(x, k); }; d.append(q); }
+  return d;
+}));
 async function toRemote() {
   // a plain picture of the memory: RemoteFM1 takes it for the version that runs (a .json only shows under its own version)
   const img = base ? base.slice() : new Uint8Array(0x100000).fill(255);
