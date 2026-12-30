@@ -14,3 +14,16 @@ python3 tools/midi2song.py docs/midi/songs/khered-pen.song "KHERED PEN" \
  "$D/strings.mid|STRINGS|STRINGS|82|58|42|0|30|60" \
  "$D/vocals.mid|CHOIR|CHOIR AH|62|50|50|12|40|62" \
  "$D/woodwinds.mid|FLUTE|FLUTE|80|40|42|22|0|54"
+D=assets/ellu-mallu
+python3 tools/midi2song.py docs/midi/songs/ellu-mallu.song "ELLU MALLU" \
+ "$D/woodwinds.mid|REED FL|PAN FLUTE|92|46|46|18|0|52" \
+ "$D/vocals.mid|FLUTE|FLUTE|90|58|48|18|0|50" \
+ "$D/backing-vocals.mid|CHOIR|CHOIR OO|70|50|54|0|30|50" \
+ "$D/guitar.mid|LUTE|NYLON GTR|94|32|34|12|0|54" \
+ "$D/strings.mid@46|LYRE|HARP|84|68|40|14|0|58" \
+ "$D/strings.mid@49|STRINGS|SLOW STRINGS|80|42|48|0|20|52" \
+ "$D/keyboard.mid|PAD|WARM PAD|70|54|44|0|30|46" \
+ "$D/bass.mid|BASS|UPRIGHT BASS|84|50|14|0|0|52" \
+ "$D/percussion.mid|PERC|WORLD KIT|64|56|28|0|0|50" \
+ "$D/drums.mid|DRUMS|WORLD KIT|50|46|28|0|0|48" \
+ "$D/fx.mid|FX|WORLD KIT|60|50|50|20|0|50"
