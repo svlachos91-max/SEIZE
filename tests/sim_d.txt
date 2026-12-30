@@ -3,7 +3,7 @@ wait 900
 press SAVE
 wait 700
 release SAVE
-turn K1 5 40
+turn K1 1 40
 wait 100
 tap SEL
 wait 300
